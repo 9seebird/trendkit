@@ -16,4 +16,5 @@ export const URLS = {
   trends:    process.env.NEXT_PUBLIC_URL_TRENDS    ?? "https://keywords.trendkit.app",
   pdf:       process.env.NEXT_PUBLIC_URL_PDF ?? "https://pdf.trendkit.app",
   trip:      process.env.NEXT_PUBLIC_URL_TRIP      ?? "https://trip.trendkit.app",
+  keys:      process.env.NEXT_PUBLIC_URL_KEYS      ?? "https://keys.trendkit.app/",
 } as const;

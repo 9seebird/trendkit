@@ -9,7 +9,7 @@ import { CATALOG } from "@/lib/catalog";
 export const metadata: Metadata = {
   title: "전체 도구 — PDF 편집, 엑셀 병합, 계산기, 구독 해지 찾기, 이미지 변환",
   description:
-    "설치 없이 브라우저에서 바로 쓰는 무료 도구 모음. PDF 편집·병합, 엑셀 병합, 2026 연봉 실수령액·퇴직금·연차 계산기, 글자 수 세기, HEIC→JPG 변환, QR 코드, 무료 체험 자동 결제 확인과 구독 해지 경로 찾기.",
+    "설치 없이 브라우저에서 바로 쓰는 무료 도구 모음. PDF 편집·병합, 엑셀 병합, 연봉 실수령액·퇴직금·연차 계산기, 글자 수 세기, 이미지 변환, QR 코드, 구독 해지 경로 찾기와 API 키 점검.",
   alternates: { canonical: "/tools" },
 };
 

@@ -4,7 +4,7 @@
 import { URLS } from "./urls";
 import { TOOLS } from "./tools";
 
-export const CATEGORIES = ["문서·파일", "계산기", "분석", "생활·여행", "구독·결제"] as const;
+export const CATEGORIES = ["문서·파일", "계산기", "분석", "생활·여행", "구독·결제", "개발"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export type CatalogItem = {
@@ -25,6 +25,8 @@ const SERVICES: CatalogItem[] = [
     category: "문서·파일", href: URLS.excel, external: true },
   { key: "trip", name: "반나절 여행 코스", short: "“비 오는 날 아이랑 갈 만한 곳”처럼 말하면 여행지와 주변 반나절 코스를 추천해 드려요", icon: "🧭", iconBg: "#ccfbf1",
     category: "생활·여행", href: URLS.trip, external: true },
+  { key: "keys", name: "API 키 점검", short: "Gemini, OpenAI, Claude 등 API 키의 연결과 모델 응답 확인", icon: "🔑", iconBg: "#e0e7ff",
+    category: "개발", href: URLS.keys, external: true },
   { key: "wordcloud", name: "워드클라우드 생성기", short: "검색어 기반 뉴스 워드클라우드. 이미지·CSV 다운로드", icon: "☁️", iconBg: "#e0f2fe",
     category: "분석", href: URLS.wordcloud, external: true },
   { key: "trends", name: "키워드 트렌드", short: "오늘 뉴스 키워드 빈도를 차트와 태그 클라우드로", icon: "📈", iconBg: "#dcfce7",
@@ -35,6 +37,7 @@ const SERVICES: CatalogItem[] = [
 const CATALOG_ORDER = [
   "trip",
   "subscription-cancel",
+  "keys",
   "pdf",
   "salary-calculator",
   "image-converter",

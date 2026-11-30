@@ -17,6 +17,8 @@ Use this workflow for a new tool served from `trendkit.app/tools/*`.
 - `apps/home/app/sitemap.ts` builds tool URLs from `TOOLS`; adding a valid slug to `apps/home/lib/tools.ts` adds the route to the sitemap.
 - `apps/home/app/tools/page.tsx` owns the catalog page title, description, and common FAQ.
 
+For a separately hosted tool, put its public URL in `apps/home/lib/urls.ts` and add an external card in `apps/home/lib/catalog.ts`. The API key checker links to `https://keys.trendkit.app/` immediately after `subscription-cancel` in `CATALOG_ORDER`. Keep its implementation and administrator URL in the separate private project.
+
 ## Add or update a tool
 
 1. State the visitor's task and the success state in plain language.
