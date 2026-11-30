@@ -3,6 +3,7 @@
 // 새 도구를 만들면 app/tools/<slug>/page.tsx 를 만들고 여기 한 줄 추가.
 
 import type { Category } from "./catalog";
+import { everydayTools } from "./everyday/catalog";
 
 export type ToolInfo = {
   slug: string;
@@ -100,6 +101,7 @@ export const TOOLS: ToolInfo[] = [
       "스포티파이 해지",
     ],
   },
+  ...everydayTools,
 ];
 
 export const toolBySlug = (slug: string) => TOOLS.find((t) => t.slug === slug)!;

@@ -72,6 +72,18 @@ NEXT_PUBLIC_URL_WORDCLOUD=https://wordcloud.trendkit.app
 NEXT_PUBLIC_URL_TRENDS=https://keywords.trendkit.app
 ```
 
+### QR 현장 대기 번호판
+
+대기표를 운영할 Supabase 프로젝트의 SQL Editor에서 [apps/home/db/queue.sql](apps/home/db/queue.sql)을 적용합니다. 터미널에서 적용할 때는 권한 있는 DB 연결 주소를 환경변수에 넣고 다음 명령을 실행합니다.
+
+\`\`\`bash
+psql "$TRENDKIT_SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f apps/home/db/queue.sql
+\`\`\`
+
+Vercel의 TrendKit 홈 프로젝트에 \`NEXT_PUBLIC_SUPABASE_URL\`과 서버 전용 \`SUPABASE_SERVICE_ROLE_KEY\`를 설정합니다. 기존 CMS에서 같은 Supabase 프로젝트와 키를 사용하고 있으면 재사용할 수 있습니다. 로컬에서는 두 값을 \`apps/home/.env.local\`로 설정하거나, 별도 PostgREST의 REST 기본 주소를 서버 전용 \`QUEUE_POSTGREST_URL\`에 지정합니다.
+
+SQL과 환경변수를 적용한 뒤 배포하고, \`/tools/queue-display\`에서 대기실을 하나 생성합니다. 관리자 코드를 생성 화면에서 보관하고, 고객 QR과 현장 번호판을 각 기기에서 엽니다. 관리자 코드는 고객 안내문과 분리해 전달합니다.
+
 ### Render (백엔드 Python)
 - `apps/trendkeyword` → `keywords.trendkit.app`
 - `apps/wordcloud` → `wordcloud.trendkit.app`

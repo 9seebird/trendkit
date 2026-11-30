@@ -4,7 +4,7 @@
 import { URLS } from "./urls";
 import { TOOLS } from "./tools";
 
-export const CATEGORIES = ["문서·파일", "계산기", "분석", "생활·여행", "구독·결제", "개발"] as const;
+export const CATEGORIES = ["문서·파일", "계산기", "분석", "생활·여행", "구독·결제", "개발", "학습"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export type CatalogItem = {
@@ -49,6 +49,17 @@ const CATALOG_ORDER = [
   "severance-pay",
   "trends",
   "wordcloud",
+  "unit-price",
+  "discount-rate",
+  "recipe-servings",
+  "kitchen-tools",
+  "packing-checklist",
+  "clean-link",
+  "file-compare",
+  "csv-preview",
+  "flashcards",
+  "fraction-visualizer",
+  "queue-display",
 ];
 const catalogRank = new Map(CATALOG_ORDER.map((key, index) => [key, index]));
 

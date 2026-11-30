@@ -52,3 +52,13 @@ On `/tools/subscription-cancel`, open the service list and check that it stays b
 ## Git and release
 
 Follow the user's branch preference. If the user has asked to work directly on `main`, stay on `main`; otherwise use a feature branch. Leave commits, pushes to GitHub, and production deployment to the user unless the user explicitly asks for those actions. When asked for next steps, provide commands from the repository root and keep Git publication before the user's hosting deployment step.
+
+## 생활 도구와 현장 대기표
+
+- 상품 단가, 할인율, 레시피, 요리·장보기, 여행 짐, 링크, 파일 비교, CSV, 단어장, 분수의 페이지는 apps/home/app/tools/[slug]/page.tsx에서 정적으로 등록한다. metadata·본문·FAQ·관련 도구는 apps/home/lib/everyday/catalog.ts에서 정의하고, 화면은 apps/home/app/tools/_everyday에 둔다. 별도 대기 화면은 apps/home/app/tools/queue-display 아래에 두며, 개별 대기실은 검색에 노출하지 않는다.
+- 기능 상태의 저장 범위를 설명한다. 레시피·냉동실·도시락표·짐 체크·단어장 오답은 브라우저에 보관한다. CSV·파일 비교·링크 정리는 서버에 입력을 보내지 않는다. 레시피를 장보기로 보낼 때는 주소 프래그먼트를 사용하고, 기존 목록에 추가하는 버튼을 둔다.
+- CSV는 인코딩과 구분자를 자동 감지하고 수동 선택을 허용한다. 따옴표 안의 줄바꿈과 구분자를 보존한다. EUC-KR/CP949 파일, 선행 0, 따옴표 안의 쉼표를 직접 검증한다. 같은 파일 비교는 크기와 원본 바이트만 확인하고 큰 파일은 일정 크기로 나눠 읽는다.
+- 상품 링크 요청은 apps/home/lib/everyday/product-sources.ts에 명시된 쇼핑몰 호스트와 상품 상세 경로만 사용한다. 동원몰·샵풀무원·이케아 코리아의 공개 JSON-LD 및 가격 메타데이터를 실제 상세 페이지에서 확인한다. 허용된 상품번호만 서버에서 정규화하고 리디렉션을 따라가지 않는다. 상품 옵션·복수 공개 가격·누락 수량·로그인 쿠폰이나 배송료를 추정하지 않는다. 500mL × 20병 × 2박스처럼 상품명에서 읽은 수량은 교정 가능한 값으로 채운다.
+- 대기표 SQL은 apps/home/db/queue.sql이다. Vercel에서는 NEXT_PUBLIC_SUPABASE_URL과 서버 전용 SUPABASE_SERVICE_ROLE_KEY를 사용한다. 로컬 PostgREST를 붙일 때만 QUEUE_POSTGREST_URL로 기본 주소를 바꿀 수 있다. 범용 CMS의 저장 함수나 익명 키를 대기표 쓰기에 사용하지 않는다.
+- 대기실 생성과 번호 발급은 같은 요청을 재시도해도 중복 생성되지 않아야 한다. 호출에는 화면에서 보고 있던 번호와 접수 회차를 함께 보내고, SQL에서 대기실을 잠근 뒤 다시 확인한다. 관리자 코드는 응답 URL에 넣지 않으며 브라우저에서는 HttpOnly 쿠키로 접속을 이어간다. 접수 종료 후 호출·대기가 모두 끝났을 때 번호를 1번으로 재시작할 수 있고, 기존 QR 주소는 계속 사용한다.
+- 배포 전 검증에서 서로 다른 손님 브라우저 두 개와 관리자·번호판을 열어 대기 취소, 호출, 입장 완료가 맞춰지는지 본다. API에서는 동시 발급과 동시 호출, 같은 등록 재시도, 다른 손님의 취소 차단, 접수 재개 시 과거 요청 차단을 확인한다. 호출 음성은 화면에 접속한 사람이 켜는 브라우저 음성이고, 백그라운드 알림 채널은 따로 제공하지 않는다.
