@@ -1,14 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { LIBS, loadScript } from "@/lib/loadScript";
+import { loadQrCode, makeQrCode, qrSvg } from "@/lib/qr-code";
 
-type QR = { addData(s: string, mode?: string): void; make(): void; getModuleCount(): number; isDark(r: number, c: number): boolean };
-declare global {
-  interface Window {
-    qrcode?: ((type: number, level: "L" | "M" | "Q" | "H") => QR) & { stringToBytes: unknown; stringToBytesFuncs: Record<string, unknown> };
-  }
-}
 type Kind = "url" | "text" | "wifi";
 const esc = (s: string) => s.replace(/([\;,:"])/g, "\\$1");   // 와이파이 QR 형식의 특수문자
 
@@ -26,12 +20,7 @@ export default function QrTool() {
   const [level, setLevel] = useState<"L" | "M" | "Q" | "H">("M");
 
   useEffect(() => {
-    loadScript(LIBS.qrcode).then(() => {
-      // 한글이 깨지지 않게 UTF-8 로 바꿔 넣는다
-      const q = window.qrcode!;
-      q.stringToBytes = q.stringToBytesFuncs["UTF-8"];
-      setReady(true);
-    }).catch((e) => setErr(e.message));
+    loadQrCode().then(() => setReady(true)).catch((e) => setErr(e.message));
   }, []);
 
   const data = kind === "url" ? url.trim()
@@ -40,21 +29,10 @@ export default function QrTool() {
 
   const qr = useMemo(() => {
     if (!ready || !data) return null;
-    try {
-      const q = window.qrcode!(0, level);
-      q.addData(data, "Byte"); q.make();
-      return q;
-    } catch { return null; }
+    try { return makeQrCode(data, level); } catch { return null; }
   }, [ready, data, level]);
 
-  const svg = useMemo(() => {
-    if (!qr) return "";
-    const n = qr.getModuleCount(), m = 4, size = n + m * 2;
-    let path = "";
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) path += `M${c + m} ${r + m}h1v1h-1z`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">` +
-      `<rect width="100%" height="100%" fill="${bg}"/><path d="${path}" fill="${fg}"/></svg>`;
-  }, [qr, fg, bg]);
+  const svg = useMemo(() => qr ? qrSvg(qr, fg, bg) : "", [qr, fg, bg]);
 
   function download(type: "png" | "svg") {
     if (!svg) return;
