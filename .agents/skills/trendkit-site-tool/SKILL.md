@@ -33,6 +33,13 @@ For subscription cancellation guidance, treat service cancellation and payment-c
 
 The service suggestions and curated instructions come from `apps/home/lib/subscription-guides.ts`. Add a canonical name, category, and common Korean/English aliases there. The service picker in `SubscriptionFinder.tsx` filters the registry by category and by partial names or aliases. Update the subscription tool metadata in `apps/home/app/tools/subscription-cancel/page.tsx` and search keywords in `apps/home/lib/tools.ts` when adding a provider. Confirm each account-management and support link on the provider's official site, and keep trial wording conditional because eligibility and billing dates are account-specific. Names absent from the registry remain typeable and open a user-initiated web search query; the app does not crawl accounts or automatically verify search results. Keep an in-page reminder to confirm that the result belongs to the provider or billing partner.
 
+## 도구 상세 하단 광고
+
+- trendkit.app의 도구 상세는 ToolPage에서 공통 AdFitAd 배너를 한 번 넣는다. 도구 사용 영역과 설명 사이에 배치한다.
+- 홈과 도구 상세는 승인된 trendkit 매체의 PC 하단(728×90), 모바일 하단(320×100) 광고단위를 공유한다. 광고단위별 보고서에서 홈과 도구 노출은 함께 집계된다. 별도로 집계할 때만 매체 안에 도구용 광고단위를 발급한다.
+- AdFitAd는 배너 컨테이너 폭을 확인한 뒤 해당 크기의 광고단위를 설정하고 trendkit.app에서만 카카오 스크립트를 불러온다. 배너가 들어갈 폭이 부족하면 광고를 호출하지 않는다. 320px 도구 상세 화면에서는 본문 좌우 여백을 활용해 전체 크기를 확보한다.
+- 로컬 검증에서는 승인 도메인의 요청을 테스트 서버로 연결하고 카카오 스크립트를 응답 대체해 PC·모바일 크기, 도구 간 이동 시 슬롯 수, 미리보기 호스트에서의 호출 차단을 확인한다. 실제 소재 노출은 운영에서 확인한다.
+
 ## Validate locally
 
 From the repository root, run:
@@ -62,3 +69,17 @@ Follow the user's branch preference. If the user has asked to work directly on `
 - 대기표 SQL은 apps/home/db/queue.sql이다. Vercel에서는 NEXT_PUBLIC_SUPABASE_URL과 서버 전용 SUPABASE_SERVICE_ROLE_KEY를 사용한다. 로컬 PostgREST를 붙일 때만 QUEUE_POSTGREST_URL로 기본 주소를 바꿀 수 있다. 범용 CMS의 저장 함수나 익명 키를 대기표 쓰기에 사용하지 않는다.
 - 대기실 생성과 번호 발급은 같은 요청을 재시도해도 중복 생성되지 않아야 한다. 호출에는 화면에서 보고 있던 번호와 접수 회차를 함께 보내고, SQL에서 대기실을 잠근 뒤 다시 확인한다. 관리자 코드는 응답 URL에 넣지 않으며 브라우저에서는 HttpOnly 쿠키로 접속을 이어간다. 접수 종료 후 호출·대기가 모두 끝났을 때 번호를 1번으로 재시작할 수 있고, 기존 QR 주소는 계속 사용한다.
 - 배포 전 검증에서 서로 다른 손님 브라우저 두 개와 관리자·번호판을 열어 대기 취소, 호출, 입장 완료가 맞춰지는지 본다. API에서는 동시 발급과 동시 호출, 같은 등록 재시도, 다른 손님의 취소 차단, 접수 재개 시 과거 요청 차단을 확인한다. 호출 음성은 화면에 접속한 사람이 켜는 브라우저 음성이고, 백그라운드 알림 채널은 따로 제공하지 않는다.
+
+## 사진·일정·보증과 기존 도구 확장 (2026-12-01)
+
+- `photo-table`, `poster-calendar`, `availability`, `warranty-tracker`는 everyday catalog와 동적 정적 생성 경로에 등록한다. 상세 기능·검증·배포 준비는 `docs/trendkit-everyday-upgrade.md`를 확인한다. 기프티콘 도구는 사용자가 제외했다.
+- OCR은 `lib/everyday/ocr.ts`와 `_everyday/PhotoReader.tsx`의 브라우저 Tesseract Worker다. 6.0.1은 기본 출력에 단어 좌표가 없으므로 `recognize(file, {}, {text:true, tsv:true})`로 TSV를 명시한다. Worker를 종료하고, 결과를 확정값처럼 숨겨 저장하지 않는다. 서버나 AI API로 사진을 보내도록 변경하지 않는다.
+- 표는 최대 500행·100열로 교정하고 `exports.ts`의 XLSX writer로 저장한다. 일반 숫자 변환은 선택할 수 있으며 선행 0·16자리 이상 ID·수식 문자열은 inlineStr로 유지한다. CSV/TSV는 따옴표와 줄바꿈을 보존하고 수식 실행을 방지한다.
+- 캘린더는 ICS 이스케이프·UTF-8 줄 접기·고유 UID를 유지한다. 종일 종료일은 마지막 날의 다음 날이며 시각은 명시된 한국 시간을 UTC로 변환한다. 연도 누락, 오전·오후가 모호한 `2시`, 종료 시각 누락을 임의 보완하지 않는다.
+- 보증 정보와 영수증은 IndexedDB에 저장한다. `saveWarranties`에서 같은 트랜잭션 안에 기존 기록과 합쳐 최대 500개·전체 30MB를 검사해 자기 백업이 40MB 복원 한도를 넘지 않게 한다. 영수증은 한 장 5MB이며 백업·합치기 경로에서도 형식과 날짜를 검증한다. 달력상의 보증 개월 계산은 월말을 처리한다. 보증기간 자체는 제조사 조건을 추정하지 않는다.
+- 일정 공유 SQL은 `db/availability.sql`, API는 `/api/availability`다. 기존 Supabase URL·서버 전용 service-role 키를 사용하고 로컬만 `AVAILABILITY_POSTGREST_URL`로 바꾼다. RLS·테이블 revoke·service_role RPC grant를 유지한다. 이름·슬롯은 공개 방 링크를 가진 참여자에게 보이고 원문 참가 토큰/주최자 토큰은 응답하지 않는다. 주최자 쿠키 경로는 `/api/availability`이며 HttpOnly다. 방 잠금, 생성 재시도, 본인 응답 upsert, 확정 후 쓰기 차단을 지킨다. 링크는 30일 만료이며 실제 DB 행 삭제는 운영 보관 작업과 구분한다.
+- 상품 비교는 최대 10개·단위 종류별 순위다. 행사 수량은 돈을 내는 수량이며 1+1/2+1의 무료 수량은 계산기가 더한다. 링크 읽기 도중 편집·삭제·다른 링크 선택 시 오래된 응답이 값을 덮어쓰지 않게 한다.
+- 이미지 목표 KB는 품질 탐색과 필요시 크기 축소로 맞춘다. 픽셀을 지정한 경우 목표 KB에 맞추려고 몰래 크기를 더 줄이지 않는다. 브라우저가 다른 MIME으로 폴백하면 파일 확장자를 속이지 말고 실패를 표시한다.
+- 짐 목록은 기존 현재 상태 키를 유지하며 가족별 개인 항목·공용 담당자와 이름 있는 여행 스냅샷을 저장한다. 단어장은 사진 열 분리·기기 음성·10분 오답 및 1/3/7/14/30일 복습을 지원한다. 자동 푸시 알림을 제공한다고 설명하지 않는다.
+- CSV 검색·중복 제거는 원본 전체 행을 기준으로 하고 저장 파일은 검색 결과와 선택 열을 사용한다. 제목 행을 데이터 중복과 섞지 않는다. 미리보기 50행/100열과 실제 전체 결과 내보내기를 구분한다. 1,000열 초과 파일은 대량 체크박스를 만들지 않고 전체 열을 저장한다.
+- 검증은 production build·타입 검사, 실제 한국어 OCR, 내려받은 XLSX/ICS/CSV 읽기, 목표 KB 바이트 확인, 모바일 배치와 별도 로컬 DB 통합 검사를 포함한다. `tests/availability.mjs`는 운영 호스트를 차단하며 합성 정보만 사용한다. 실키·실영수증·실참여자 정보를 테스트 fixture나 Git에 넣지 않는다.

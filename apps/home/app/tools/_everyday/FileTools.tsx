@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { cleanUrl, formatNumber } from "@/lib/everyday/calculations";
 import { decodeTable, detectDelimiter, encodeCsv, parseTable, type Delimiter, type Encoding } from "@/lib/everyday/csv";
-import { CopyButton, downloadFile, FileDrop, Result, Select, TextArea } from "./shared";
+import { CopyButton, downloadFile, FileDrop, Result, Select, TextArea, TextInput } from "./shared";
 
 export function CleanLink() {
   const [text, setText] = useState("");
@@ -102,66 +102,328 @@ const separatorOptions = [
 
 export function CsvPreview() {
   const [file, setFile] = useState<File | null>(null);
-  const [loaded, setLoaded] = useState<{ file: File; bytes: Uint8Array } | null>(null);
+  const [loaded, setLoaded] = useState<{
+    file: File;
+    bytes: Uint8Array;
+  } | null>(null);
   const [error, setError] = useState("");
   const [encoding, setEncoding] = useState<Encoding | "auto">("auto");
   const [separator, setSeparator] = useState<Delimiter | "auto">("auto");
   const [header, setHeader] = useState(true);
   const [page, setPage] = useState(0);
   const bytes = loaded?.file === file ? loaded?.bytes : undefined;
-  const decoded = useMemo(() => bytes ? decodeTable(bytes, encoding) : null, [bytes, encoding]);
-  const detected = useMemo(() => decoded ? (separator === "auto" ? detectDelimiter(decoded.text) : separator) : null, [decoded, separator]);
-  const table = useMemo(() => decoded && detected ? parseTable(decoded.text, detected) : null, [decoded, detected]);
+  const decoded = useMemo(
+    () => (bytes ? decodeTable(bytes, encoding) : null),
+    [bytes, encoding],
+  );
+  const detected = useMemo(
+    () =>
+      decoded
+        ? separator === "auto"
+          ? detectDelimiter(decoded.text)
+          : separator
+        : null,
+    [decoded, separator],
+  );
+  const table = useMemo(
+    () => (decoded && detected ? parseTable(decoded.text, detected) : null),
+    [decoded, detected],
+  );
+  const [query, setQuery] = useState("");
+  const [filterColumn, setFilterColumn] = useState("all");
+  const [dedupe, setDedupe] = useState(false);
+  const [excluded, setExcluded] = useState<number[]>([]);
   const pageSize = 50;
-  const rowCount = Math.max(0, (table?.rows.length ?? 0) - (header ? 1 : 0));
+  const width =
+    table?.rows.reduce((max, row) => Math.max(max, row.length), 0) || 0;
+  const selectable = width <= 1000;
+  const visibleWidth = Math.min(width, 1000);
+  const columns = Array.from({ length: visibleWidth }, (_, i) => i).filter(
+    (i) => !selectable || !excluded.includes(i),
+  );
+  const dataRows = table?.rows.slice(header ? 1 : 0) || [];
+  const filtered = useMemo(() => {
+    if (!dedupe && !query) return dataRows;
+    const seen = new Set<string>();
+    return dataRows.filter((row) => {
+      if (dedupe) {
+        const key = JSON.stringify(row);
+        if (seen.has(key)) return false;
+        seen.add(key);
+      }
+      const values = filterColumn === "all" ? row : [row[+filterColumn] || ""];
+      return (
+        !query ||
+        values.some((s) => s.toLowerCase().includes(query.toLowerCase()))
+      );
+    });
+  }, [table, header, query, filterColumn, dedupe]);
+  const exportRows = [
+    ...(header && table?.rows[0] ? [table.rows[0]] : []),
+    ...filtered,
+  ].map((row) => (selectable ? columns.map((i) => row[i] || "") : row));
+  const rowCount = filtered.length;
   const pages = Math.max(1, Math.ceil(rowCount / pageSize));
   const current = Math.min(page, pages - 1);
 
   useEffect(() => {
     if (!file || file.size > 20 * 1024 * 1024) return;
     let active = true;
-    void file.arrayBuffer().then((buffer) => { if (active) setLoaded({ file, bytes: new Uint8Array(buffer) }); })
-      .catch(() => { if (active) setError("파일을 읽을 수 없어요."); });
-    return () => { active = false; };
+    void file
+      .arrayBuffer()
+      .then((buffer) => {
+        if (active) setLoaded({ file, bytes: new Uint8Array(buffer) });
+      })
+      .catch(() => {
+        if (active) setError("파일을 읽을 수 없어요.");
+      });
+    return () => {
+      active = false;
+    };
   }, [file]);
 
   function open(picked: File[]) {
     if (!picked[0]) return;
-    setPage(0); setLoaded(null); setFile(picked[0]);
-    setError(picked[0].size > 20 * 1024 * 1024 ? "20MB 이하 파일을 선택하세요." : "");
+    setPage(0);
+    setLoaded(null);
+    setFile(picked[0]);
+    setQuery("");
+    setExcluded([]);
+    setFilterColumn("all");
+    setError(
+      picked[0].size > 20 * 1024 * 1024 ? "20MB 이하 파일을 선택하세요." : "",
+    );
   }
 
-  return <section className="tk-panel ev-stack">
-    <FileDrop label={file?.name ?? "CSV 또는 TSV 파일"} accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" onFiles={open} />
-    <div className="ev-actions"><button className="tk-btn ghost" type="button" onClick={() => open([
-      new File(["이름,메모\r\n하늘,\"쉼표, 포함\"\r\n별,0007"], "예시.csv", { type: "text/csv" }),
-    ])}>예시 파일 열기</button></div>
-    <div className="ev-grid">
-      <Select label="글자 인코딩" value={encoding} options={encodingOptions} onChange={(value) => { setEncoding(value); setPage(0); }} />
-      <Select label="열 구분자" value={separator} options={separatorOptions} onChange={(value) => { setSeparator(value); setPage(0); }} />
-    </div>
-    <label className="ev-check"><input type="checkbox" checked={header} onChange={(event) => { setHeader(event.target.checked); setPage(0); }} /><span>첫 줄을 제목으로 표시</span></label>
-    {error && <p role="alert" className="tk-warn">{error}</p>}
-    {file && !error && !table && <p role="status">파일 읽는 중…</p>}
-    {table && decoded && <>
-      <p role="status" className="ev-muted">{rowCount}개 데이터 행 · {encodingOptions.find((option) => option.value === decoded.encoding)?.label} · {separatorOptions.find((option) => option.value === detected)?.label}</p>
-      {table.malformed && <p className="tk-warn">따옴표가 닫히지 않았거나 필드 형식이 어긋난 곳이 있어요. 구분자를 확인해 주세요.</p>}
-      {decoded.text.includes("\uFFFD") && <p className="tk-warn">일부 글자를 읽지 못했어요. 다른 인코딩으로 열어보세요.</p>}
-      <div className="ev-overflow" tabIndex={0} aria-label="CSV 미리보기 표">
-        <table className="tk-table ev-table">
-          {header && table.rows[0] && <thead><tr>{table.rows[0].slice(0, 100).map((cell, index) => <th scope="col" key={index}>{cell}</th>)}</tr></thead>}
-          <tbody>{table.rows.slice(current * pageSize + (header ? 1 : 0), (current + 1) * pageSize + (header ? 1 : 0))
-            .map((row, index) => <tr key={index}>{row.slice(0, 100).map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody>
-        </table>
-      </div>
+  return (
+    <section className="tk-panel ev-stack">
+      <FileDrop
+        label={file?.name ?? "CSV 또는 TSV 파일"}
+        accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"
+        onFiles={open}
+      />
       <div className="ev-actions">
-        <button className="tk-btn ghost" type="button" disabled={current === 0} onClick={() => setPage(current - 1)}>이전</button>
-        <span>{current + 1} / {pages} 페이지</span>
-        <button className="tk-btn ghost" type="button" disabled={current + 1 === pages} onClick={() => setPage(current + 1)}>다음</button>
-        <button className="tk-btn" type="button" disabled={table.malformed || decoded.text.includes("\uFFFD")} onClick={() =>
-          downloadFile("\uFEFF" + encodeCsv(table.rows), (file?.name.replace(/\.[^.]+$/, "") || "table") + "-utf8.csv", "text/csv;charset=utf-8")}>UTF-8 CSV 저장</button>
+        <button
+          className="tk-btn ghost"
+          type="button"
+          onClick={() =>
+            open([
+              new File(
+                ['이름,메모\r\n하늘,"쉼표, 포함"\r\n별,0007'],
+                "예시.csv",
+                { type: "text/csv" },
+              ),
+            ])
+          }
+        >
+          예시 파일 열기
+        </button>
       </div>
-      <p className="tk-note">미리보기에는 행당 처음 100열, 페이지당 50행을 표시합니다. 저장 파일에는 전체 행과 열이 들어갑니다.</p>
-    </>}
-  </section>;
+      <div className="ev-grid">
+        <Select
+          label="글자 인코딩"
+          value={encoding}
+          options={encodingOptions}
+          onChange={(value) => {
+            setEncoding(value);
+            setPage(0);
+          }}
+        />
+        <Select
+          label="열 구분자"
+          value={separator}
+          options={separatorOptions}
+          onChange={(value) => {
+            setSeparator(value);
+            setPage(0);
+          }}
+        />
+      </div>
+      <label className="ev-check">
+        <input
+          type="checkbox"
+          checked={header}
+          onChange={(event) => {
+            setHeader(event.target.checked);
+            setPage(0);
+          }}
+        />
+        <span>첫 줄을 제목으로 표시</span>
+      </label>
+      {error && (
+        <p role="alert" className="tk-warn">
+          {error}
+        </p>
+      )}
+      {file && !error && !table && <p role="status">파일 읽는 중…</p>}
+      {table && decoded && (
+        <>
+          <div className="ev-grid">
+            <TextInput
+              label="행 검색"
+              value={query}
+              onChange={(v) => {
+                setQuery(v);
+                setPage(0);
+              }}
+            />
+            <Select
+              label="검색할 열"
+              value={filterColumn}
+              onChange={(v) => {
+                setFilterColumn(v);
+                setPage(0);
+              }}
+              options={[
+                { value: "all", label: "전체 열" },
+                ...Array.from({ length: visibleWidth }, (_, i) => ({
+                  value: String(i),
+                  label:
+                    (header ? table.rows[0]?.[i] : "") || String(i + 1) + "열",
+                })),
+              ]}
+            />
+          </div>
+          <label className="ev-check">
+            <input
+              type="checkbox"
+              checked={dedupe}
+              onChange={(e) => {
+                setDedupe(e.target.checked);
+                setPage(0);
+              }}
+            />
+            내용이 완전히 같은 중복 행 제외
+          </label>
+          {selectable ? (
+            <details>
+              <summary>
+                저장할 열 선택 ({columns.length}/{width})
+              </summary>
+              <div className="ev-actions">
+                {Array.from({ length: visibleWidth }, (_, i) => (
+                  <label className="ev-check" key={i}>
+                    <input
+                      type="checkbox"
+                      checked={!excluded.includes(i)}
+                      onChange={() =>
+                        setExcluded((old) =>
+                          old.includes(i)
+                            ? old.filter((v) => v !== i)
+                            : [...old, i],
+                        )
+                      }
+                    />
+                    {(header ? table.rows[0]?.[i] : "") || String(i + 1) + "열"}
+                  </label>
+                ))}
+              </div>
+            </details>
+          ) : (
+            <p className="tk-note">
+              1,000열이 넘는 파일은 열 선택 없이 전체 열을 저장합니다.
+            </p>
+          )}
+          <p role="status" className="ev-muted">
+            원본 {dataRows.length}행 중 {rowCount}개 데이터 행 ·{" "}
+            {
+              encodingOptions.find(
+                (option) => option.value === decoded.encoding,
+              )?.label
+            }{" "}
+            ·{" "}
+            {
+              separatorOptions.find((option) => option.value === detected)
+                ?.label
+            }
+          </p>
+          {table.malformed && (
+            <p className="tk-warn">
+              따옴표가 닫히지 않았거나 필드 형식이 어긋난 곳이 있어요. 구분자를
+              확인해 주세요.
+            </p>
+          )}
+          {decoded.text.includes("\uFFFD") && (
+            <p className="tk-warn">
+              일부 글자를 읽지 못했어요. 다른 인코딩으로 열어보세요.
+            </p>
+          )}
+          <div
+            className="ev-overflow"
+            tabIndex={0}
+            aria-label="CSV 미리보기 표"
+          >
+            <table className="tk-table ev-table">
+              {header && table.rows[0] && (
+                <thead>
+                  <tr>
+                    {columns.slice(0, 100).map((i) => (
+                      <th scope="col" key={i}>
+                        {table.rows[0][i] || ""}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+              )}
+              <tbody>
+                {filtered
+                  .slice(current * pageSize, (current + 1) * pageSize)
+                  .map((row, index) => (
+                    <tr key={index}>
+                      {columns.slice(0, 100).map((i) => (
+                        <td key={i}>{row[i] || ""}</td>
+                      ))}
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="ev-actions">
+            <button
+              className="tk-btn ghost"
+              type="button"
+              disabled={current === 0}
+              onClick={() => setPage(current - 1)}
+            >
+              이전
+            </button>
+            <span>
+              {current + 1} / {pages} 페이지
+            </span>
+            <button
+              className="tk-btn ghost"
+              type="button"
+              disabled={current + 1 === pages}
+              onClick={() => setPage(current + 1)}
+            >
+              다음
+            </button>
+            <button
+              className="tk-btn"
+              type="button"
+              disabled={
+                !columns.length ||
+                table.malformed ||
+                decoded.text.includes("\uFFFD")
+              }
+              onClick={() =>
+                downloadFile(
+                  "\uFEFF" + encodeCsv(exportRows),
+                  (file?.name.replace(/\.[^.]+$/, "") || "table") + "-utf8.csv",
+                  "text/csv;charset=utf-8",
+                )
+              }
+            >
+              선택한 결과 CSV 저장
+            </button>
+          </div>
+          <p className="tk-note">
+            미리보기에는 행당 처음 100열, 페이지당 50행을 표시합니다. 저장
+            파일에는 검색·중복 제외 결과와 선택한 열이 들어갑니다. 원본 파일은
+            바꾸지 않습니다.
+          </p>
+        </>
+      )}
+    </section>
+  );
 }

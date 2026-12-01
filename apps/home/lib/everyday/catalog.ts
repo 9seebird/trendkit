@@ -1,14 +1,97 @@
 import type { ToolInfo } from "../tools";
 
-type EverydayTool = ToolInfo & { lead: string; instructions: string; faq: { q: string; a: string }; related?: string[] };
+type EverydayTool = ToolInfo & {
+  lead: string;
+  instructions: string;
+  faq: { q: string; a: string };
+  related?: string[];
+};
 
 export const everydayTools = [
   {
+    slug: "photo-table",
+    name: "사진 속 표를 엑셀로",
+    icon: "📸",
+    iconBg: "#dbeafe",
+    group: "문서·파일",
+    short: "표 사진을 읽고 셀을 수정해 엑셀·CSV로 저장",
+    keywords: ["사진 표 엑셀 변환", "이미지 표 OCR", "사진 엑셀 만들기"],
+    lead: "사진 속 표의 글자를 읽고 편집 가능한 표로 바꿉니다. 확인한 표를 엑셀이나 CSV로 저장하세요.",
+    instructions:
+      "표가 정면으로 크게 보이는 사진을 선택하세요. 인식이 끝나면 셀을 눌러 값을 고치거나 탭으로 구분한 원문을 편집해 반영하세요.",
+    faq: {
+      q: "사진을 서버로 보내나요?",
+      a: "사진 인식과 엑셀 생성은 브라우저에서 처리합니다. 처음 사용할 때 인식 도구와 언어 자료를 내려받습니다. 복잡한 셀 병합과 손글씨는 직접 확인해야 합니다.",
+    },
+    related: ["csv-preview", "image-converter"],
+  },
+  {
+    slug: "poster-calendar",
+    name: "포스터에서 일정 저장",
+    icon: "🗓️",
+    iconBg: "#ffedd5",
+    group: "생활·여행",
+    short: "포스터·안내문에서 날짜를 읽고 캘린더 파일로 저장",
+    keywords: ["포스터 일정 추출", "사진 캘린더 저장", "ICS 일정 만들기"],
+    lead: "행사 포스터를 올리고 일정 이름·날짜·장소를 확인해 캘린더에 저장하세요.",
+    instructions:
+      "사진이나 안내문 원문을 넣으세요. 연도까지 적힌 날짜를 가져오며, 시작·종료일과 시간을 직접 확인한 뒤 ICS 파일을 내려받습니다.",
+    faq: {
+      q: "캘린더에 바로 등록되나요?",
+      a: "ICS 파일을 열거나 캘린더의 가져오기로 등록합니다. 시간 일정은 한국 시간을 기준으로 저장하며, 하루 종일 일정도 지원합니다.",
+    },
+    related: ["date-calculator", "availability"],
+  },
+  {
+    slug: "availability",
+    name: "약속 가능한 시간 찾기",
+    icon: "🤝",
+    iconBg: "#dcfce7",
+    group: "생활·여행",
+    short: "링크로 가능한 시간을 받고 모두 겹치는 시간을 확인",
+    keywords: [
+      "약속 시간 투표",
+      "일정 조율",
+      "가능한 시간 겹치기",
+      "모임 시간 정하기",
+    ],
+    lead: "후보 날짜와 시간을 고른 뒤 링크를 보내세요. 참여자의 가능한 시간을 모아 약속을 확정합니다.",
+    instructions:
+      "최대 7개의 날짜와 시간 범위를 정하세요. 참여자는 별명과 가능한 시간을 저장하고, 주최자는 겹치는 시간을 보고 약속을 확정할 수 있습니다.",
+    faq: {
+      q: "회원가입이 필요한가요?",
+      a: "필요하지 않습니다. 링크를 가진 사람은 응답 내용을 볼 수 있으며, 같은 브라우저에서 자신의 응답을 수정합니다. 일정 링크는 생성 후 30일 동안 사용할 수 있습니다.",
+    },
+    related: ["poster-calendar", "queue-display"],
+  },
+  {
+    slug: "warranty-tracker",
+    name: "내 물건 보증기간",
+    icon: "🧾",
+    iconBg: "#fef3c7",
+    group: "생활·여행",
+    short: "구매일·보증 종료일과 영수증을 보관하고 만료일 확인",
+    keywords: [
+      "제품 보증기간 관리",
+      "영수증 보관",
+      "가전 보증기간",
+      "AS 기간 관리",
+    ],
+    lead: "언제 샀는지 잊기 쉬운 물건의 구매일과 보증기간을 영수증과 함께 남기세요.",
+    instructions:
+      "물건 이름과 구매일, 안내받은 보증기간을 입력하세요. 영수증 사진을 보관하고 종료 30일 전 일정을 캘린더에 추가할 수 있습니다.",
+    faq: {
+      q: "기기를 바꾸면 기록이 남나요?",
+      a: "현재 브라우저의 IndexedDB에 저장됩니다. 영수증을 포함한 백업 파일을 저장하고 다른 기기에서 복원하세요. 제조사 보증 조건은 직접 확인해야 합니다.",
+    },
+    related: ["poster-calendar", "date-calculator"],
+  },
+  {
     slug: "unit-price", name: "상품 단가 비교", icon: "🛒", iconBg: "#dcfce7", group: "계산기",
-    short: "상품 링크나 가격·용량으로 100g, 100mL, 1개당 가격 비교",
+    short: "링크·가격표 사진으로 여러 상품 단가와 1+1·2+1 비교",
     keywords: ["상품 링크 가격 비교", "단위 가격 계산기", "100g 단가", "100ml 가격 비교", "묶음 단가"],
-    lead: "두 상품의 가격과 용량을 같은 단위로 맞춰 비교하세요. 지원하는 상품 링크는 공개 정보를 읽어 입력칸을 채웁니다.",
-    instructions: "상품 링크를 붙여넣거나 가격과 개당 용량을 입력합니다. 묶음에는 총 개수를 입력하세요. 배송비를 포함하려면 두 상품의 배송비를 각각 입력하세요.",
+    lead: "여러 상품의 가격과 용량을 같은 단위로 맞춰 비교하세요. 지원하는 상품 링크는 공개 정보를 읽어 입력칸을 채웁니다.",
+    instructions: "상품 링크를 붙여넣거나 가격과 개당 용량을 입력합니다. 묶음에는 총 개수를 입력하세요. 배송비를 포함하려면 각 상품의 배송비를 입력하세요.",
     faq: { q: "링크에서 가져온 가격이 결제 가격인가요?", a: "상품 페이지에서 확인한 공개 가격입니다. 옵션, 배송비, 회원 조건에 따라 결제 금액은 달라질 수 있습니다. 가져온 값은 모두 고칠 수 있고, 확인할 수 없는 값은 표시합니다." },
     related: ["discount-rate", "kitchen-tools"],
   },
@@ -41,7 +124,7 @@ export const everydayTools = [
   },
   {
     slug: "packing-checklist", name: "여행 짐 체크리스트", icon: "🧳", iconBg: "#dbeafe", group: "생활·여행",
-    short: "여행 일수·계절·숙소 조건에 맞춘 짐 목록과 진행률",
+    short: "사람별 짐·공용 담당자와 여러 여행 체크리스트 저장",
     keywords: ["여행 준비물 체크리스트", "해외여행 준비물", "여행 짐 리스트", "캐리어 체크리스트"],
     lead: "어디로 며칠 가는지 고르면 짐 목록이 만들어집니다. 필요한 항목을 추가하고 챙긴 물건을 체크하세요.",
     instructions: "국내·해외, 여행 기간, 기후와 활동을 고르세요. 빨래 가능 여부에 맞춰 옷 수량을 제안합니다. 체크 상태를 유지한 채 목록을 다시 만들 수 있습니다.",
@@ -67,7 +150,7 @@ export const everydayTools = [
   },
   {
     slug: "csv-preview", name: "CSV 한글 미리보기", icon: "📋", iconBg: "#cffafe", group: "문서·파일",
-    short: "깨진 CSV의 한글 인코딩과 구분자를 찾고 UTF-8로 저장",
+    short: "한글 인코딩 복구, 검색·중복 제외·선택 열 CSV 저장",
     keywords: ["CSV 한글 깨짐", "CSV EUC-KR 변환", "CSV CP949 UTF-8", "CSV 열기", "TSV 미리보기"],
     lead: "한글이 깨지는 CSV나 TSV를 열어보고, 글자 인코딩과 열 구분자를 바꿔서 확인하세요.",
     instructions: "파일을 고르면 UTF-8과 한국어 인코딩, 쉼표와 탭 등 구분자를 자동으로 확인합니다. 결과가 다를 때는 인코딩과 구분자를 직접 바꿀 수 있습니다.",
@@ -76,7 +159,7 @@ export const everydayTools = [
   },
   {
     slug: "flashcards", name: "단어장 카드 만들기", icon: "🗂️", iconBg: "#ede9fe", group: "학습",
-    short: "단어와 뜻을 붙여넣어 카드로 만들고 틀린 것만 다시 복습",
+    short: "사진·텍스트로 카드 만들기, 발음과 날짜별 오답 복습",
     keywords: ["단어장 만들기", "플래시카드", "영단어 카드", "단어 암기 카드", "오답 복습"],
     lead: "엑셀이나 메모장의 단어와 뜻을 붙여넣고, 카드를 뒤집으며 복습하세요.",
     instructions: "한 줄마다 단어와 뜻을 탭, 쉼표 또는 세로줄로 구분하세요. 예시를 눌러 바로 연습하거나, 틀린 카드만 모아 다시 볼 수 있습니다.",

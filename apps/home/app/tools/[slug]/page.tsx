@@ -8,7 +8,15 @@ import KitchenRoute from "../_everyday/KitchenRoute";
 import { Flashcards, PackingChecklist } from "../_everyday/ListsAndStudy";
 import UnitPriceTool from "../_everyday/UnitPriceTool";
 
+import { PhotoTable, PosterCalendar } from "../_everyday/PhotoTools";
+import WarrantyTracker from "../_everyday/WarrantyTracker";
+import Availability from "../_everyday/Availability";
+
 const panels: Record<string, React.ComponentType> = {
+  "photo-table": PhotoTable,
+  "poster-calendar": PosterCalendar,
+  "warranty-tracker": WarrantyTracker,
+  availability: Availability,
   "unit-price": UnitPriceTool,
   "discount-rate": DiscountRate,
   "recipe-servings": RecipeServings,

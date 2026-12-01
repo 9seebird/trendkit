@@ -3,8 +3,25 @@
 import Link from "next/link";
 import { useState } from "react";
 import { formatNumber, parseNumber } from "@/lib/everyday/calculations";
-import { ingredientText, mergeIngredients, pantryMatches, readIngredients, recipeExample } from "@/lib/everyday/kitchen";
-import { Choices, CopyButton, NumberInput, Result, Select, TextArea, TextInput, useLocal } from "./shared";
+import {
+  ingredientText,
+  mergeIngredients,
+  pantryMatches,
+  readIngredients,
+  recipeExample,
+} from "@/lib/everyday/kitchen";
+import {
+  Choices,
+  CopyButton,
+  NumberInput,
+  Result,
+  Select,
+  TextArea,
+  TextInput,
+  useLocal,
+} from "./shared";
+
+import PhotoReader from "./PhotoReader";
 
 export function RecipeServings() {
   const [source, setSource] = useLocal("recipe-input", recipeExample);
@@ -13,25 +30,66 @@ export function RecipeServings() {
   const before = parseNumber(from);
   const after = parseNumber(to);
   const ratio = before && after ? after / before : null;
-  const output = ratio ? readIngredients(source).map((row) => ingredientText(row, ratio)) : [];
-  return <section className="tk-panel ev-stack">
-    <div className="ev-grid">
-      <NumberInput label="기존 인분" value={from} onChange={setFrom} />
-      <NumberInput label="만들 인분" value={to} onChange={setTo} />
-    </div>
-    <div className="ev-grid">
-      <TextArea label="재료 목록" value={source} onChange={setSource} placeholder="쌀 300g" />
-      <div className="ev-box ev-stack" aria-label="변환된 재료">
-        <h2>{ratio ? "분량 " + formatNumber(ratio, 3) + "배" : "두 인분을 입력하세요"}</h2>
-        <ul className="ev-list">{output.map((item, index) => <li key={index}>{item}</li>)}</ul>
+  const output = ratio
+    ? readIngredients(source).map((row) => ingredientText(row, ratio))
+    : [];
+  return (
+    <section className="tk-panel ev-stack">
+      <PhotoReader
+        label="레시피 사진에서 재료 가져오기"
+        onRead={(r) => setSource(r.text)}
+      />
+      <div className="ev-grid">
+        <NumberInput label="기존 인분" value={from} onChange={setFrom} />
+        <NumberInput label="만들 인분" value={to} onChange={setTo} />
       </div>
-    </div>
-    <div className="ev-actions">
-      <button type="button" className="tk-btn ghost" onClick={() => { setSource(recipeExample); setFrom("2"); setTo("5"); }}>예시 넣기</button>
-      <CopyButton text={output.join("\n")} label="변환한 레시피 복사" />
-      {output.length > 0 && <Link className="tk-btn ghost" href={"/tools/kitchen-tools?view=shopping#recipe=" + encodeURIComponent(output.join("\n"))}>장보기로 보내기</Link>}
-    </div>
-  </section>;
+      <div className="ev-grid">
+        <TextArea
+          label="재료 목록"
+          value={source}
+          onChange={setSource}
+          placeholder="쌀 300g"
+        />
+        <div className="ev-box ev-stack" aria-label="변환된 재료">
+          <h2>
+            {ratio
+              ? "분량 " + formatNumber(ratio, 3) + "배"
+              : "두 인분을 입력하세요"}
+          </h2>
+          <ul className="ev-list">
+            {output.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="ev-actions">
+        <button
+          type="button"
+          className="tk-btn ghost"
+          onClick={() => {
+            setSource(recipeExample);
+            setFrom("2");
+            setTo("5");
+          }}
+        >
+          예시 넣기
+        </button>
+        <CopyButton text={output.join("\n")} label="변환한 레시피 복사" />
+        {output.length > 0 && (
+          <Link
+            className="tk-btn ghost"
+            href={
+              "/tools/kitchen-tools?view=shopping#recipe=" +
+              encodeURIComponent(output.join("\n"))
+            }
+          >
+            장보기로 보내기
+          </Link>
+        )}
+      </div>
+    </section>
+  );
 }
 
 function ShoppingList({ imported }: { imported: string }) {

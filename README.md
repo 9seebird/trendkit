@@ -112,3 +112,7 @@ NEXT_PUBLIC_URL_EXCEL=http://localhost:3001
 NEXT_PUBLIC_URL_WORDCLOUD=http://localhost:8001
 NEXT_PUBLIC_URL_TRENDS=http://localhost:8002
 ```
+
+## 사진·일정·보증 도구와 생활 도구 확장
+
+사진 표 엑셀, 포스터 일정 저장, 약속 시간 조율, 물건 보증기간 및 기존 도구 개선은 [구현·검증·배포 안내](docs/trendkit-everyday-upgrade.md)에 정리되어 있습니다. 일정 공유는 `apps/home/db/availability.sql`을 Supabase에 적용한 뒤 사용합니다. 다른 새 도구의 사진 인식은 브라우저에서 수행하며 AI API 키가 필요하지 않습니다.

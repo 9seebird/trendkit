@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "../_components/Header";
 import Footer from "../_components/Footer";
-import AdSenseAd from "../_components/AdSenseAd";
+import AdFitAd from "../_components/AdFitAd";
 import CatalogGrid from "../_components/CatalogGrid";
 import { CATALOG } from "@/lib/catalog";
 
@@ -48,7 +48,7 @@ export default function ToolsIndex() {
           회원가입이나 설치 없이 브라우저에서 바로 쓰는 무료 도구입니다. ↗ 표시는 새 창에서 열리는 별도 서비스예요.
         </p>
         <CatalogGrid />
-        <AdSenseAd label="도구 목록 광고" />
+        <AdFitAd label="도구 목록 광고" />
         <section className="tk-article">
           <h2>TrendKit 도구는 이렇게 만들어요</h2>
           <p>

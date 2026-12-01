@@ -17,6 +17,7 @@ export function loadScript(src: string): Promise<void> {
 }
 
 export const LIBS = {
+  tesseract: "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js",
   heic2any: "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js",
   jszip: "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
   qrcode: "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js",
