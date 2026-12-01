@@ -4,7 +4,7 @@
 import Link from "next/link";
 import Header from "../../_components/Header";
 import Footer from "../../_components/Footer";
-import AdSenseAd from "../../_components/AdSenseAd";
+import AdFitAd from "../../_components/AdFitAd";
 import { toolBySlug } from "@/lib/tools";
 import { CATALOG } from "@/lib/catalog";
 import ToolCard from "../../_components/ToolCard";
@@ -63,7 +63,9 @@ export default function ToolPage({
 
         {children}
 
-        <AdSenseAd label={`${tool.name} 광고`} />
+        <div className="tk-tool-ad">
+          <AdFitAd key={slug} label={`${tool.name} 하단 광고`} />
+        </div>
 
         <article className="tk-article">{article}</article>
 

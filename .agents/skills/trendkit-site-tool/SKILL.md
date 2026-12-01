@@ -33,6 +33,13 @@ For subscription cancellation guidance, treat service cancellation and payment-c
 
 The service suggestions and curated instructions come from `apps/home/lib/subscription-guides.ts`. Add a canonical name, category, and common Korean/English aliases there. The service picker in `SubscriptionFinder.tsx` filters the registry by category and by partial names or aliases. Update the subscription tool metadata in `apps/home/app/tools/subscription-cancel/page.tsx` and search keywords in `apps/home/lib/tools.ts` when adding a provider. Confirm each account-management and support link on the provider's official site, and keep trial wording conditional because eligibility and billing dates are account-specific. Names absent from the registry remain typeable and open a user-initiated web search query; the app does not crawl accounts or automatically verify search results. Keep an in-page reminder to confirm that the result belongs to the provider or billing partner.
 
+## 도구 상세 하단 광고
+
+- trendkit.app의 도구 상세는 ToolPage에서 공통 AdFitAd 배너를 한 번 넣는다. 도구 사용 영역과 설명 사이에 배치한다.
+- 홈과 도구 상세는 승인된 trendkit 매체의 PC 하단(728×90), 모바일 하단(320×100) 광고단위를 공유한다. 광고단위별 보고서에서 홈과 도구 노출은 함께 집계된다. 별도로 집계할 때만 매체 안에 도구용 광고단위를 발급한다.
+- AdFitAd는 배너 컨테이너 폭을 확인한 뒤 해당 크기의 광고단위를 설정하고 trendkit.app에서만 카카오 스크립트를 불러온다. 배너가 들어갈 폭이 부족하면 광고를 호출하지 않는다. 320px 도구 상세 화면에서는 본문 좌우 여백을 활용해 전체 크기를 확보한다.
+- 로컬 검증에서는 승인 도메인의 요청을 테스트 서버로 연결하고 카카오 스크립트를 응답 대체해 PC·모바일 크기, 도구 간 이동 시 슬롯 수, 미리보기 호스트에서의 호출 차단을 확인한다. 실제 소재 노출은 운영에서 확인한다.
+
 ## Validate locally
 
 From the repository root, run:
