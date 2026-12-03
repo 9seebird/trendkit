@@ -24,3 +24,10 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.excel-back-to-top { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 9px 15px; border: 1px solid #1d4ed8; border-radius: 999px; background: #1d4ed8; color: #fff; box-shadow: 0 6px 22px #1e3a8a40; font-size: 13px; font-weight: 700; cursor: pointer; }
+.excel-back-to-top span { font-size: 19px; line-height: 1; }
+.excel-back-to-top:hover { background: #1e40af; }
+.excel-back-to-top:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+@media (max-width: 600px) { .excel-back-to-top { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); } }
+@media print { .excel-back-to-top { display: none !important; } }

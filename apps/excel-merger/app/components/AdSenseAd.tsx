@@ -30,6 +30,7 @@ export default function AdFitAd({ label = "Advertisement", className = "", style
       ins.setAttribute("data-ad-width", String(m.width));
       ins.setAttribute("data-ad-height", String(m.height));
     }
+    if (window.location.hostname !== "excel.trendkit.app") return;
     const script = document.createElement("script");
     script.src = "https://t1.kakaocdn.net/kas/static/ba.min.js";
     script.async = true;

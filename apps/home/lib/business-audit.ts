@@ -2,7 +2,6 @@ export type BusinessKind = "general" | "lodging" | "restaurant";
 export type Channel = "naver" | "kakao" | "yeogi" | "nol" | "website" | "other";
 export type FieldKey = "name" | "address" | "phone" | "hours" | "parking" | "checkin" | "pets" | "menu";
 export type Values = Record<FieldKey, string>;
-export type SearchProvider = "naver" | "kakao";
 export type PlaceCandidate = { name: string; address: string; phone: string; detailUrl: string; category: string };
 
 export const EMPTY_VALUES: Values = {
@@ -41,6 +40,16 @@ export function compareField(key: FieldKey, baseline: string, listed: string): A
   if (!baseline.trim()) return "no-baseline";
   if (!listed.trim()) return "not-entered";
   return normalized(baseline, key) === normalized(listed, key) ? "same" : "different";
+}
+
+export function applyPlaceCandidate(values: Values, imported: FieldKey[], candidate: PlaceCandidate, previous: PlaceCandidate | null = null) {
+  const samePlace = previous?.name === candidate.name && previous?.address === candidate.address && previous?.detailUrl === candidate.detailUrl;
+  const next = samePlace ? { ...values } : { ...EMPTY_VALUES };
+  if (samePlace) for (const field of imported) next[field] = "";
+  next.name = candidate.name;
+  next.address = candidate.address;
+  if (candidate.phone) next.phone = candidate.phone;
+  return { values: next, imported: (candidate.phone ? ["name", "address", "phone"] : ["name", "address"]) as FieldKey[] };
 }
 
 export function safeSourceUrl(raw: string): string | null {

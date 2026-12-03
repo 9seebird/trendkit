@@ -54,6 +54,15 @@
 .tk-tool-ad { margin: 24px 0; }
 @media (max-width: 400px) { .tk-tool-ad { margin-inline: -16px; } }
 
+.tk-back-to-top { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 90; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 9px 15px; border: 1px solid #1d4ed8; border-radius: 999px; background: #1d4ed8; color: #fff; box-shadow: 0 6px 22px #1e3a8a40; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tk-back-to-top span { font-size: 19px; line-height: 1; }
+.tk-back-to-top:hover { background: #1e40af; }
+.tk-back-to-top:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+body:has(dialog[open]) .tk-back-to-top { display: none; }
+@media (max-width: 600px) { .tk-back-to-top { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { .tk-back-to-top { display: none !important; } }
+
 /* 설명 글 (검색·광고 품질용 본문) */
 .tk-article { margin-top: 36px; line-height: 1.8; font-size: 15px; color: var(--text-primary); word-break: keep-all; }
 .tk-article h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 34px 0 10px; }
@@ -410,9 +419,15 @@ html:has(.tk-editor-dialog[open]) { overflow: hidden; }
 .bia-search .tk-btn { min-height: 45px; }
 .bia-candidates { display: grid; gap: 6px; padding: 12px; border: 1px solid #bfdbfe; border-radius: 12px; background: #eff6ff; }
 .bia-candidates p { margin: 0 0 5px; color: #475569; font-size: 12px; line-height: 1.5; }
+.bia-candidate-row { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.bia-candidate-row > a { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 88px; padding: 8px; border: 1px solid #dbeafe; border-radius: 9px; background: white; color: #1d4ed8; font-size: 12px; font-weight: 700; text-decoration: none; }
 .bia-candidate { display: grid; gap: 2px; width: 100%; padding: 10px; text-align: left; font: inherit; border: 1px solid #dbeafe; border-radius: 9px; background: white; cursor: pointer; }
 .bia-candidate:hover, .bia-candidate:focus-visible { border-color: #2563eb; }
+.bia-candidate[aria-pressed="true"] { border-color: #2563eb; background: #eff6ff; }
 .bia-candidate strong { font-size: 13px; }.bia-candidate span,.bia-candidate small { color: #64748b; font-size: 12px; }
+.bia-selected { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px; border: 1px solid #bfdbfe; border-radius: 12px; background: #eff6ff; }
+.bia-selected > div { display: grid; gap: 3px; min-width: 0; }.bia-selected small { color: #475569; font-size: 11px; }.bia-selected strong { font-size: 14px; }.bia-selected span { color: #475569; font-size: 12px; }
+.bia-selected .tk-btn { min-height: 40px; padding: 7px 12px; }
 .bia-error { margin: 0; color: #b91c1c; font-size: 12px; }
 .bia-source-fields { padding-top: 4px; }
 .bia-empty { margin: 0; padding: 18px; border: 1px dashed var(--border-strong); border-radius: 12px; color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
@@ -424,7 +439,7 @@ html:has(.tk-editor-dialog[open]) { overflow: hidden; }
 .bia-compare span { color: #64748b; font-size: 11px; }.bia-compare b { font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
 .bia-result p { margin: 0; color: #475569; font-size: 13px; line-height: 1.6; }
 .bia-result-actions { border-top: 1px solid #f3e6c1; padding-top: 10px; font-size: 12px; }.bia-result-actions span { margin-right: auto; color: #475569; }
-@media (max-width: 600px) { .bia-panel { gap: 23px; }.bia-fields,.bia-compare { grid-template-columns: minmax(0,1fr); }.bia-source { padding: 14px; }.bia-heading .tk-btn { width: 100%; }.bia-search .tk-btn { width: 100%; } }
+@media (max-width: 600px) { .bia-panel { gap: 23px; }.bia-fields,.bia-compare { grid-template-columns: minmax(0,1fr); }.bia-source { padding: 14px; }.bia-heading .tk-btn { width: 100%; }.bia-search .tk-btn { width: 100%; }.bia-candidate-row { flex-direction: column; }.bia-candidate-row > a { min-height: 38px; } }
 .tk-time-options { max-height: 480px; overflow: auto; overscroll-behavior: contain; padding: 3px; }
 .tk-time-options .ev-slot-grid { padding: 0 14px 14px; }
 

@@ -218,6 +218,15 @@
         }
       }
     </style>
+    <style>
+      .page-top-button[hidden] { display: none !important; }
+      .page-top-button { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 9px 15px; border: 1px solid #1d4ed8; border-radius: 999px; background: #1d4ed8; color: #fff; box-shadow: 0 6px 22px #1e3a8a40; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+      .page-top-button span { font-size: 19px; line-height: 1; }
+      .page-top-button:hover { background: #1e40af; }
+      .page-top-button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+      @media (max-width: 600px) { .page-top-button { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); } }
+      @media print { .page-top-button { display: none !important; } }
+    </style>
     <!-- Kakao AdFit -->
     <style>
       /* 광고 공통 래퍼 */
@@ -514,6 +523,21 @@
         }
       window.addEventListener("resize", handleResize);
       handleResize();
+    </script>
+    <button type="button" id="page-top-button" class="page-top-button" aria-label="맨 위로 가기" hidden><span aria-hidden="true">↑</span> 맨 위로</button>
+    <script>
+      (() => {
+        const button = document.getElementById("page-top-button");
+        const update = () => { button.hidden = !(document.documentElement.scrollHeight - innerHeight > 600 && scrollY > Math.max(300, innerHeight * 0.5)); };
+        button.addEventListener("click", () => {
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) scrollTo(0, 0);
+          else scrollTo({ top: 0, behavior: "smooth" });
+        });
+        addEventListener("scroll", update, { passive: true });
+        addEventListener("resize", update);
+        if ("ResizeObserver" in window) new ResizeObserver(update).observe(document.body);
+        update();
+      })();
     </script>
   </body>
 </html>

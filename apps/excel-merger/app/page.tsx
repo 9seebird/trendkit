@@ -3,6 +3,7 @@ import ManualModal from "@/app/components/ManualModal";
 import DarkModeToggle from "@/app/components/ExcelUploader/DarkModeToggle";
 import Link from "next/link";
 import AdFitAd from "@/app/components/AdSenseAd";
+import BackToTop from "@/app/components/BackToTop";
 
 export default function Home() {
   return (
@@ -36,6 +37,7 @@ export default function Home() {
       <main className="container mx-auto py-8 px-4">
         <ExcelUploader />
       </main>
+      <BackToTop />
     </div>
   );
 }

@@ -136,6 +136,13 @@ Follow the user's branch preference. If the user has asked to work directly on `
 
 - 프로젝트 `docs/trendkit-business-info-audit.md`를 읽는다. `/tools/business-info-audit`는 업주가 확정한 기준값과 채널별 입력값의 **표기 차이**를 보여준다. 빈 값은 `비교 전`이며 오류로 단정하지 않는다. 주소 도로명/지번의 동일 여부와 실제 고객 행동은 추측하지 않는다.
 - `lib/business-audit.ts`가 업종별 필드·채널·비교 규칙을 정의한다. `app/tools/business-info-audit/BusinessAudit.tsx`는 네이버·카카오·여기어때·NOL·홈페이지·기타 채널의 링크와 게시 정보를 받는다. 임의 URL을 서버에서 크롤링하지 않는다.
-- `/api/business-listing`은 공식 네이버 지역 검색·카카오 로컬 키워드 API만 호출한다. 서버 전용 `NAVER_SEARCH_CLIENT_ID`, `NAVER_SEARCH_CLIENT_SECRET`, `KAKAO_REST_API_KEY`가 없으면 직접 입력 경로로 안내한다. 후보는 사용자가 같은 업체인지 직접 선택한다. 네이버 API는 전화번호를 반환하지 않는다. 실제 키·공급자 응답 통합 검증 전 자동 정확도를 주장하지 않는다.
+- `/api/business-listing`은 **카카오 로컬 키워드 API만** 실시간 호출한다. 서버 전용 `KAKAO_REST_API_KEY`가 없으면 직접 입력을 안내한다. `lib/business-listing-providers.ts`는 공식 응답의 이름·주소·전화·링크만 판독한다. 서버 캐시·DB 저장·다른 사용자에게 결과 재사용을 하지 않는다. 후보를 바꾸면 이전 업체의 입력값·링크를 지우고 새 후보를 비교한다.
+- 2026-09-07 개정 네이버 검색 API 조건은 결과 가공·광고 페이지의 검색 결과 표시를 제한한다. 이 광고형 비교 도구에서 네이버 API 결과를 자동 반영하지 않는다. 사용자가 네이버 지도에서 직접 확인한 정보를 입력한다. 근거와 API HUB 이관 일정은 프로젝트 문서에 있다. 여기어때·NOL·임의 홈페이지도 자동 판독하지 않는다.
 - 기존 `ToolPage`의 애드핏 단일 슬롯을 그대로 사용한다. 승인 단위/키를 새로 만들거나 바꾸지 않는다. 메타데이터·카탈로그·sitemap 연결을 함께 확인한다. 공개 페이지 수는 새 경로 포함 38개다.
 - 검증: home production build, `node --experimental-strip-types --test apps/home/tests/business-audit.mjs apps/home/tests/ads.mjs`, 로컬 `SEO_TEST_BASE=... node --experimental-strip-types apps/home/tests/seo.mjs`, PC/360px 비교·광고·원본 링크. 운영 키 사용 전 제공사 이용 조건과 전역 호출 제한을 검토한다. 배포와 Git 업로드는 현재 사용자 지시를 따른다.
+
+## 긴 도구 화면의 맨 위로 가기 (2026-12-03)
+
+- 프로젝트 `docs/trendkit-scroll-navigation.md`를 읽는다. `apps/home/app/tools/layout.tsx`의 `ToolsScrollTop`이 모든 내부 도구·목록에 공통 적용된다. 문서가 화면보다 600px 이상 길고 사용자가 300px 또는 화면 높이 절반 이상 내려갔을 때만 하단 버튼을 보인다. `ResizeObserver`로 결과가 늘어난 뒤의 길이를 반영한다.
+- 같은 저장소의 별도 화면인 Excel Merger, Wordcloud, TrendKeyword에도 각각 같은 조건을 적용한다. API 키 점검과 여행 서비스는 각자의 `gemini-key-checker`·`trendkit-trip` 프로젝트 스킬을 따른다. PDF 편집기는 별도 `PDF-editor` 저장소의 `#cs` 문서 스크롤 전용 버튼을 쓴다. 페이지 메뉴의 ‘맨 위로 이동’은 페이지 순서 변경, 모바일 막대의 ‘맨 위’는 썸네일 목록 이동이다. 엑셀 광고 SDK는 운영 호스트 `excel.trendkit.app`에서만 호출한다.
+- 360px, 긴 입력·결과, 맨 위 이동, 키보드, 모션 줄이기, 대화상자·인쇄 숨김을 확인한다. 광고를 클릭하거나 로컬에서 광고 SDK를 반복 호출하지 않는다.
