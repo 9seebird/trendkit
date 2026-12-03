@@ -6,8 +6,9 @@ import Footer from "./_components/Footer";
 import AdSenseAd from "./_components/AdSenseAd";
 import AdFitAd from "./_components/AdFitAd";
 import { SITE } from "@/lib/site";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG, NEW_TOOLS } from "@/lib/catalog";
 import CatalogGrid from "./_components/CatalogGrid";
+import ToolCard from "./_components/ToolCard";
 
 // 구조화 데이터 — 검색 결과에서 사이트 이름·도구 목록을 알아보게 (schema.org)
 const JSON_LD = {
@@ -107,7 +108,7 @@ export default function HomePage() {
                     maxWidth: "400px",
                   }}
                 >
-                  반복적인 업무를 자동화하는 웹 도구 모음.
+                  사진·글·계산부터 모임 준비까지, 필요한 도구를 한곳에.
                   <br />
                   설치 없이 브라우저에서 바로 사용하세요.
                 </p>
@@ -134,8 +135,11 @@ export default function HomePage() {
                 }}
               >
                 {HERO_TOOLS.map((tool) => (
-                  <div
+                  <Link
                     key={tool.name}
+                    href={tool.href}
+                    target={tool.external ? "_blank" : undefined}
+                    rel={tool.external ? "noopener noreferrer" : undefined}
                     className="card"
                     style={{
                       display: "flex",
@@ -143,6 +147,8 @@ export default function HomePage() {
                       gap: "14px",
                       padding: "18px 20px",
                       boxShadow: "var(--shadow-sm)",
+                      textDecoration: "none",
+                      color: "inherit",
                     }}
                   >
                     {/* 아이콘 */}
@@ -202,7 +208,7 @@ export default function HomePage() {
                     >
                       Live
                     </span>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -214,6 +220,12 @@ export default function HomePage() {
         </div>
 
         {/* ══ 서비스 미리보기 ══ */}
+        <section className="section-pad" style={{ paddingBottom: 0 }}>
+          <div className="container-main">
+            <div style={{ marginBottom: 24 }}><span className="section-eyebrow">New tools</span><h2 className="section-title">새로 추가된 도구</h2><p className="section-desc">서명 만들기부터 글 정리, 모임 준비까지 바로 써보세요.</p></div>
+            <div className="tk-cards">{NEW_TOOLS.map(item => <ToolCard key={item.key} item={item} />)}</div>
+          </div>
+        </section>
         {/* 전체 도구 — 분류 탭 + 카드 (도구 목록 페이지와 같은 부품) */}
         <section className="section-pad">
           <div className="container-main">

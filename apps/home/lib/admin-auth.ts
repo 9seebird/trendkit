@@ -10,7 +10,9 @@ type SessionPayload = {
 };
 
 function getSecret() {
-  return process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || "trendkit-local-dev-secret";
+  const secret = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD;
+  if (!secret || secret === "[SENSITIVE]") throw new Error("관리자 인증 설정이 필요합니다.");
+  return secret;
 }
 
 function sign(value: string) {
@@ -18,7 +20,15 @@ function sign(value: string) {
 }
 
 export function getAdminPassword() {
-  return process.env.ADMIN_PASSWORD || "change-me-now";
+  const password = process.env.ADMIN_PASSWORD;
+  return password && password !== "[SENSITIVE]" ? password : null;
+}
+
+export function matchesAdminPassword(value: unknown) {
+  const expected = getAdminPassword();
+  if (!expected || typeof value !== "string") return false;
+  const digest = (text: string) => crypto.createHash("sha256").update(text).digest();
+  return crypto.timingSafeEqual(digest(value), digest(expected));
 }
 
 export function createSessionToken() {
@@ -32,12 +42,13 @@ export function createSessionToken() {
 
 export function verifySessionToken(token?: string) {
   if (!token) return false;
-  const [body, signature] = token.split(".");
-  if (!body || !signature || sign(body) !== signature) return false;
-
   try {
+    const [body, signature, extra] = token.split(".");
+    if (!body || !signature || extra) return false;
+    const expected = Buffer.from(sign(body)), actual = Buffer.from(signature);
+    if (actual.length !== expected.length || !crypto.timingSafeEqual(expected, actual)) return false;
     const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf-8")) as SessionPayload;
-    return payload.role === "admin" && payload.exp > Date.now();
+    return payload.role === "admin" && Number.isFinite(payload.exp) && payload.exp > Date.now();
   } catch {
     return false;
   }

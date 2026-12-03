@@ -6,6 +6,7 @@ import Script from "next/script";
 import { DM_Sans } from "next/font/google";
 import "../styles/globals.css";
 import { SITE } from "@/lib/site";
+import { ToolVisitTracker } from "./_components/ToolLibrary";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -73,7 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           />
         ) : null}
       </head>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning><ToolVisitTracker />{children}</body>
     </html>
   );
 }

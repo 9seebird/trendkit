@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LIBS, loadScript } from "@/lib/loadScript";
+import { takeToolHandoff } from "@/lib/tool-handoff";
+import { trackTool } from "@/lib/tool-activity";
 
 type Fmt = "image/jpeg" | "image/png" | "image/webp";
 type Item = {
@@ -174,6 +176,8 @@ export default function Converter() {
   const previewUrls = useRef(new Set<string>());
   const input = useRef<HTMLInputElement>(null);
 
+  useEffect(() => { void takeToolHandoff("image-converter").then(item => { if (item?.kind === "image") add([new File([item.blob], item.name, { type: item.blob.type })]); }).catch(() => {}); }, []);
+
   useEffect(
     () => () => {
       previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
@@ -194,6 +198,7 @@ export default function Converter() {
   }
 
   async function runAll() {
+    let completed = false;
     for (const it of items) {
       const f = files.current.get(it.id);
       if (!f) continue;
@@ -221,6 +226,7 @@ export default function Converter() {
           target,
           keep,
         );
+        completed = true;
         const base = it.name.replace(/\.[^.]+$/, "");
         setItems((v) =>
           v.map((x) => {
@@ -249,9 +255,11 @@ export default function Converter() {
         );
       }
     }
+    if (completed) trackTool("complete", "image-converter");
   }
 
   function save(blob: Blob, name: string) {
+    trackTool("download", "image-converter");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = name;

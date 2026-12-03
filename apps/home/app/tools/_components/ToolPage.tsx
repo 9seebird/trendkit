@@ -9,6 +9,7 @@ import { toolBySlug } from "@/lib/tools";
 import { CATALOG } from "@/lib/catalog";
 import ToolCard from "../../_components/ToolCard";
 import { SITE } from "@/lib/site";
+import { ToolActions } from "../../_components/ToolLibrary";
 
 export type FAQ = { q: string; a: string };
 
@@ -60,6 +61,7 @@ export default function ToolPage({
         </nav>
         <h1 className="tk-title">{tool.icon} {tool.name}</h1>
         <p className="tk-lead">{lead}</p>
+        <ToolActions toolKey={slug} />
 
         {children}
 

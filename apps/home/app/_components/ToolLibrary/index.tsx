@@ -1,0 +1,38 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { getToolLibrary, LIBRARY_EVENT, rememberTool, slugForPath, toggleFavorite, trackTool, type ToolLibrary } from "@/lib/tool-activity";
+
+export function useToolLibrary() {
+  const [state, setState] = useState<ToolLibrary>({ favorites: [], recent: [] });
+  useEffect(() => {
+    const update = () => setState(getToolLibrary());
+    update(); window.addEventListener(LIBRARY_EVENT, update); window.addEventListener("storage", update);
+    return () => { window.removeEventListener(LIBRARY_EVENT, update); window.removeEventListener("storage", update); };
+  }, []);
+  return state;
+}
+export function FavoriteButton({ toolKey }: { toolKey: string }) {
+  const { favorites } = useToolLibrary(), selected = favorites.includes(toolKey);
+  return <button type="button" className={"tk-favorite" + (selected ? " selected" : "")} aria-pressed={selected}
+    aria-label={selected ? "즐겨찾기에서 빼기" : "즐겨찾기에 추가"} onClick={() => toggleFavorite(toolKey)} title={selected ? "즐겨찾기에서 빼기" : "즐겨찾기에 추가"}>
+    <span aria-hidden="true">{selected ? "★" : "☆"}</span>
+  </button>;
+}
+export function ToolActions({ toolKey }: { toolKey: string }) {
+  const { favorites } = useToolLibrary(), selected = favorites.includes(toolKey);
+  return <div className="tk-tool-actions"><button className="tk-library-button" type="button" aria-pressed={selected} onClick={() => toggleFavorite(toolKey)}>
+    {selected ? "★ 즐겨찾기에 저장됨" : "☆ 즐겨찾기에 저장"}</button><span>최근 사용 도구와 즐겨찾기는 이 브라우저에 저장됩니다.</span></div>;
+}
+export function ToolVisitTracker() {
+  const pathname = usePathname();
+  useEffect(() => {
+    const key = slugForPath(pathname);
+    if (!key) return;
+    if (!["home", "catalog"].includes(key)) rememberTool(key);
+    const timer = window.setTimeout(() => trackTool("view", key), 0);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
+  return null;
+}

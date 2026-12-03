@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { loadQrCode, makeQrCode, qrSvg } from "@/lib/qr-code";
+import { trackTool } from "@/lib/tool-activity";
 
 type Kind = "url" | "text" | "wifi";
 const esc = (s: string) => s.replace(/([\;,:"])/g, "\\$1");   // 와이파이 QR 형식의 특수문자
@@ -36,6 +37,8 @@ export default function QrTool() {
 
   function download(type: "png" | "svg") {
     if (!svg) return;
+    trackTool("complete", "qr-code");
+    trackTool("download", "qr-code");
     const name = `qrcode.${type}`;
     if (type === "svg") {
       const a = document.createElement("a");

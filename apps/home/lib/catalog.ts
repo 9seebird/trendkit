@@ -16,6 +16,7 @@ export type CatalogItem = {
   category: Category;
   href: string;
   external: boolean;       // 하위 도메인(새 창)
+  keywords?: string[];
 };
 
 const SERVICES: CatalogItem[] = [
@@ -67,8 +68,11 @@ export const CATALOG: CatalogItem[] = [
   ...SERVICES,
   ...TOOLS.map((t) => ({
     key: t.slug, name: t.name, short: t.short, icon: t.icon, iconBg: t.iconBg, category: t.group,
-    href: `/tools/${t.slug}`, external: false,
+    href: `/tools/${t.slug}`, external: false, keywords: t.keywords,
   })),
 ].sort((a, b) =>
   (catalogRank.get(a.key) ?? CATALOG_ORDER.length) - (catalogRank.get(b.key) ?? CATALOG_ORDER.length)
   || CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category));
+
+export const NEW_TOOL_KEYS = ["signature", "text-diff", "text-cleaner", "random-picker", "split-bill", "notice-maker", "name-labels"];
+export const NEW_TOOLS = NEW_TOOL_KEYS.map(key => CATALOG.find(item => item.key === key)).filter((item): item is CatalogItem => Boolean(item));

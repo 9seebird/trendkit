@@ -82,7 +82,7 @@ async function supabaseRequest<T>(path: string, init: RequestInit = {}): Promise
     ...init,
     headers: {
       apikey: key,
-      Authorization: `Bearer ${key}`,
+      ...(!key.startsWith("sb_secret_") && !key.startsWith("sb_publishable_") ? { Authorization: `Bearer ${key}` } : {}),
       "Content-Type": "application/json",
       Prefer: "return=representation",
       ...(init.headers || {}),

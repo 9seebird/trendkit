@@ -80,6 +80,13 @@ export default function PrivacyPage() {
         </div>
 
         <div>
+          <h2 style={sectionTitleStyle}>도구 이용 통계와 기기 내 저장</h2>
+          <p style={paragraphStyle}>도구 개선을 위해 페이지·도구 식별자, 접속 시각, 작업 완료·저장·복사·인쇄 요청 횟수, 화면 크기 구간, 유입 사이트의 호스트명을 수집합니다. 입력한 글, 서명, 파일, 이름표 내용, URL의 검색어와 경로, 원본 IP 주소는 이 자체 통계에 저장하지 않습니다.</p>
+          <p style={paragraphStyle}>방문 세션은 탭별 임의 식별자를 사용하며 30분 동안 활동이 없으면 새로 만듭니다. 서버에는 날짜별로 해시한 값만 보관합니다. 브라우저의 추적 거부(Do Not Track) 설정이 켜져 있으면 자체 통계를 전송하지 않습니다. 최근 기록과 세션은 31일, 날짜별 합계는 365일이 지난 항목부터 다음 통계 수신 때 최대 100건씩 정리합니다.</p>
+          <p style={paragraphStyle}>즐겨찾기·최근 사용 도구는 브라우저 저장소에 보관합니다. 도구 간 보내기는 같은 기기의 IndexedDB를 사용하며 다음 도구에서 읽으면 삭제하고 5분이 지난 자료는 사용하지 않습니다. 사용자는 브라우저의 사이트 데이터 삭제 기능으로 저장 내용을 지울 수 있습니다. 서명·글 비교·글 정리·추첨·더치페이·안내문·이름표의 입력 내용은 서버에 보내지 않습니다.</p>
+        </div>
+
+        <div>
           <h2 style={sectionTitleStyle}>2. 개인정보 수집 및 이용 목적</h2>
           <p style={paragraphStyle}>
             수집된 정보는 다음 목적 범위 내에서만 사용됩니다.
@@ -107,7 +114,7 @@ export default function PrivacyPage() {
           <h2 style={sectionTitleStyle}>4. 제3자 서비스 이용</h2>
           <p style={paragraphStyle}>
             서비스는 운영 및 분석, 광고 제공을 위해 제3자 서비스가 사용될 수
-            있습니다. 예를 들어 Google Analytics 또는 Google AdSense와 같은
+            있습니다. 예를 들어 Google Analytics 또는 카카오 AdFit·Google AdSense와 같은
             서비스가 적용될 수 있으며, 이 경우 해당 서비스 제공자가 쿠키 또는
             유사 기술을 통해 정보를 수집할 수 있습니다.
           </p>
@@ -190,7 +197,7 @@ export default function PrivacyPage() {
             업데이트됩니다.
           </p>
           <p style={{ ...paragraphStyle, color: "#777" }}>
-            시행일: 2026년 4월 21일
+            시행일: 2026년 12월 3일
           </p>
         </div>
       </section>

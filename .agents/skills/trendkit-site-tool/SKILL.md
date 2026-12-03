@@ -83,3 +83,16 @@ Follow the user's branch preference. If the user has asked to work directly on `
 - 짐 목록은 기존 현재 상태 키를 유지하며 가족별 개인 항목·공용 담당자와 이름 있는 여행 스냅샷을 저장한다. 단어장은 사진 열 분리·기기 음성·10분 오답 및 1/3/7/14/30일 복습을 지원한다. 자동 푸시 알림을 제공한다고 설명하지 않는다.
 - CSV 검색·중복 제거는 원본 전체 행을 기준으로 하고 저장 파일은 검색 결과와 선택 열을 사용한다. 제목 행을 데이터 중복과 섞지 않는다. 미리보기 50행/100열과 실제 전체 결과 내보내기를 구분한다. 1,000열 초과 파일은 대량 체크박스를 만들지 않고 전체 열을 저장한다.
 - 검증은 production build·타입 검사, 실제 한국어 OCR, 내려받은 XLSX/ICS/CSV 읽기, 목표 KB 바이트 확인, 모바일 배치와 별도 로컬 DB 통합 검사를 포함한다. `tests/availability.mjs`는 운영 호스트를 차단하며 합성 정보만 사용한다. 실키·실영수증·실참여자 정보를 테스트 fixture나 Git에 넣지 않는다.
+
+
+## 생활 도구·탐색·관리자 통계 (2026-12-03)
+
+- 상세 구현과 검증은 프로젝트 `docs/trendkit-quick-tools.md`를 확인한다. `signature`, `text-diff`, `text-cleaner`, `random-picker`, `split-bill`, `notice-maker`, `name-labels` 메타데이터는 `lib/everyday/new-tools-catalog.ts`, 컴포넌트는 `_everyday`에 있고 기존 정적 `[slug]` 경로와 ToolPage 광고를 공유한다.
+- `quick-tools.ts`의 diff는 100만 LCS 셀을 넘으면 큰 교체 구간으로 표시한다. 더치페이는 정수 원·지출별 참여자·결제자와 순환 나머지를 유지해 총합과 송금 후 잔액을 검사한다. 랜덤은 crypto rejection sampling이며 임의 정렬 comparator를 쓰지 않는다. CSV 수식 문자열은 이스케이프한다.
+- 서명은 포인터 캡처와 SVG 획으로 입력하고 PNG를 브라우저 Canvas에서 만든다. 범위 계산은 큰 배열의 spread 없이 반복한다. 안내문/라벨은 한글 글꼴 준비 후 A4 이미지로 렌더링한다. 라벨 치수는 문자열 입력 상태를 보존하고 mm로 검증한다. 인쇄 포털은 광고·사이트 UI를 인쇄에서 제외하며 최대 200개/10장으로 제한한다.
+- 공통 카탈로그는 검색·의도 별칭·즐겨찾기·최근 사용을 지원한다. 로컬 저장 키는 `trendkit:tool-library:v1`이고 도구 식별자만 보관한다. 홈 새 도구 목록은 `NEW_TOOL_KEYS`로 관리한다. `tool-handoff.ts`의 1회용 IndexedDB(5분, 글 10만 자/이미지 10MB)로 결과를 전달하고 본문을 URL이나 통계에 넣지 않는다.
+- 기존 `/admin`의 통계는 `db/analytics.sql`, `/api/analytics`, `/api/admin/stats`, `lib/analytics-server.ts`, `admin/Statistics.tsx`를 사용한다. SQL RLS/revoke와 service_role 전용 RPC를 유지한다. Vercel 서버 전용 `SUPABASE_SERVICE_ROLE_KEY`에 현대 sb_secret_ 또는 legacy JWT를 넣고 현대 키에는 apikey 헤더만 전송한다. NEXT_PUBLIC에 서버 키를 넣지 않는다. 로컬만 `ANALYTICS_POSTGREST_URL`로 격리한다.
+- 통계는 페이지·시간·작업종류·화면 구간·유입 hostname과 날짜별 HMAC 세션만 저장한다. 원본 IP·서명·글·파일·참가자 이름·방 코드·전체 URL을 보내지 않는다. 탭별 30분 세션은 사람 수가 아니며 일별 합산이다. DNT=1과 미리보기/로컬은 기본 수집 제외다. 완료는 연결된 도구의 이벤트, 외부 도구는 열기까지만 집계한다.
+- 통계 RPC는 UUID 중복을 한 번만 집계하고 세션당 90건/분으로 제한한다. 관리자 조회 기간은 7/14/30일, 최근 원본 조회는 100건이다. raw/session 31일, 집계 365일 이후 수신 시 테이블당 최대 100건씩 정리한다. 대량 로그 조회·삭제로 변경하지 않는다. 배포 전 데이터가 소급 집계된다고 설명하지 않는다.
+- 관리자 비밀번호는 기존 환경변수를 유지하며 없거나 [SENSITIVE] 대체값이면 인증을 차단한다. 기본 비밀번호/고정 서명 비밀로 운영을 열지 않는다. 쿠키 30분·HttpOnly·SameSite=Lax·운영 Secure를 유지한다.
+- 검증: `node --experimental-strip-types --test apps/home/tests/quick-tools.mjs`, home production build, 격리 Postgres/PostgREST 권한·중복·API 검증, 브라우저 모바일/도구 전달/실제 PNG 크기/관리자 표시를 확인한다. 실제 광고 소재와 통계 수집 성공은 운영에서 확인한다. 기존 승인 단위를 바꾸거나 테스트 광고를 클릭하지 않는다.

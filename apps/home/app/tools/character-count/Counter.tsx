@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { takeToolHandoff } from "@/lib/tool-handoff";
 
 // 한글 1자 = UTF-8 3바이트, EUC-KR(완성형) 2바이트. 문자·우편 등 옛 시스템은 EUC-KR 기준이 많다.
 function bytesUtf8(s: string) { return new TextEncoder().encode(s).length; }
@@ -13,6 +14,7 @@ const LIMITS = [500, 700, 1000, 1500, 2000];
 
 export default function Counter() {
   const [text, setText] = useState("");
+  useEffect(() => { void takeToolHandoff("character-count").then(item => { if (item?.kind === "text") setText(item.text); }).catch(() => {}); }, []);
   const [limit, setLimit] = useState<number | null>(1000);
   const [custom, setCustom] = useState("");
   const s = useMemo(() => {

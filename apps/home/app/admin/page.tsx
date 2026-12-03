@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Statistics from "./Statistics";
 
 type Notice = {
   id: string;
@@ -78,7 +79,7 @@ export default function AdminPage() {
   const [checking, setChecking] = useState(true);
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
-  const [tab, setTab] = useState<"inquiries" | "notices">("inquiries");
+  const [tab, setTab] = useState<"inquiries" | "notices" | "stats">("stats");
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [noticeForm, setNoticeForm] = useState(emptyNotice);
@@ -109,6 +110,7 @@ export default function AdminPage() {
     ]);
     if (inquiryRes.ok) setInquiries((await inquiryRes.json()).inquiries || []);
     if (noticeRes.ok) setNotices((await noticeRes.json()).notices || []);
+    window.dispatchEvent(new Event("trendkit:stats-refresh"));
   }
 
   useEffect(() => { checkLogin(); }, []);
@@ -157,7 +159,7 @@ export default function AdminPage() {
     setLoggedIn(false);
   }
 
-  async function switchTab(nextTab: "inquiries" | "notices") {
+  async function switchTab(nextTab: "inquiries" | "notices" | "stats") {
     setTab(nextTab);
     await loadData();
   }
@@ -352,11 +354,11 @@ export default function AdminPage() {
         <form onSubmit={login} style={{ ...cardStyle, width: "100%", maxWidth: 430 }}>
           <div style={{ fontSize: 13, fontWeight: 900, color: "#2563eb", marginBottom: 8 }}>TRENDKIT ADMIN</div>
           <h1 style={{ fontSize: 30, margin: "0 0 8px", letterSpacing: "-0.05em" }}>관리자 로그인</h1>
-          <p style={{ color: "#64748b", fontSize: 14, lineHeight: 1.7, marginBottom: 22 }}>문의 확인과 공지사항 관리를 위해 비밀번호를 입력해주세요. 세션은 30분간 유지됩니다.</p>
+          <p style={{ color: "#64748b", fontSize: 14, lineHeight: 1.7, marginBottom: 22 }}>접속 통계·문의·공지사항 관리를 위해 비밀번호를 입력해주세요. 세션은 30분간 유지됩니다.</p>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="관리자 비밀번호" style={inputStyle} autoFocus />
           {message && <p style={{ color: "#dc2626", fontSize: 13 }}>{message}</p>}
           <button style={{ ...button("#111827", "#fff"), width: "100%", marginTop: 14, padding: "14px 16px" }}>로그인</button>
-          <p style={{ marginTop: 14, color: "#94a3b8", fontSize: 12 }}>초기 비밀번호는 환경변수 ADMIN_PASSWORD로 변경하세요.</p>
+          <p style={{ marginTop: 14, color: "#94a3b8", fontSize: 12 }}>기존 관리자 비밀번호로 로그인하세요.</p>
         </form>
       </main>
     );
@@ -369,7 +371,7 @@ export default function AdminPage() {
           <div>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "7px 11px", borderRadius: 999, background: "#eff6ff", color: "#2563eb", fontSize: 12, fontWeight: 900, marginBottom: 10 }}>● TRENDKIT ADMIN</div>
             <h1 style={{ fontSize: "clamp(31px, 5vw, 48px)", margin: 0, letterSpacing: "-0.06em", lineHeight: 1 }}>관리자 페이지</h1>
-            <p style={{ margin: "10px 0 0", color: "#64748b", fontSize: 14 }}>문의와 공지사항을 한 곳에서 관리합니다.</p>
+            <p style={{ margin: "10px 0 0", color: "#64748b", fontSize: 14 }}>접속 통계와 도구 사용량, 문의와 공지사항을 한 곳에서 확인합니다.</p>
           </div>
           <div style={{ display: "flex", gap: 10 }}>
             <button onClick={loadData} style={button("#fff", "#0f172a", "#cbd5e1")}>새로고침</button>
@@ -385,11 +387,12 @@ export default function AdminPage() {
         </section>
 
         <div style={{ display: "inline-flex", gap: 6, marginBottom: 18, padding: 6, border: "1px solid #e2e8f0", borderRadius: 18, background: "rgba(255,255,255,0.75)", boxShadow: "0 12px 30px rgba(15,23,42,0.05)" }}>
+          <button onClick={() => switchTab("stats")} style={tabButton(tab === "stats")}>접속·도구 통계</button>
           <button onClick={() => switchTab("inquiries")} style={tabButton(tab === "inquiries")}>문의 관리</button>
           <button onClick={() => switchTab("notices")} style={tabButton(tab === "notices")}>공지사항 관리</button>
         </div>
 
-        {tab === "inquiries" ? (
+        {tab === "stats" ? <Statistics /> : tab === "inquiries" ? (
           <section style={cardStyle}>
             <SectionTitle title="문의 목록" desc="접수된 문의를 확인하고 처리 상태를 변경합니다." />
             <div style={{ display: "grid", gap: 12 }}>

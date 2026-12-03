@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { trackTool } from "@/lib/tool-activity";
 
 const storagePrefix = "trendkit:everyday:";
 export function useLocal<T>(key: string, initial: T) {
@@ -73,6 +74,7 @@ export function downloadFile(content: BlobPart, filename: string, mime: string) 
   link.href = url;
   link.download = filename;
   link.click();
+  trackTool("download");
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
@@ -93,6 +95,7 @@ export function CopyButton({ text, label = "복사" }: { text: string; label?: s
         if (!copied) throw new Error("Clipboard unavailable");
       }
       setMessage("복사했어요");
+      trackTool("copy");
     } catch { setMessage("복사할 수 없어요"); }
   }
   useEffect(() => {

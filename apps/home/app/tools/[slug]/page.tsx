@@ -11,8 +11,19 @@ import UnitPriceTool from "../_everyday/UnitPriceTool";
 import { PhotoTable, PosterCalendar } from "../_everyday/PhotoTools";
 import WarrantyTracker from "../_everyday/WarrantyTracker";
 import Availability from "../_everyday/Availability";
+import SignatureTool from "../_everyday/SignatureTool";
+import { TextDiff, TextCleaner } from "../_everyday/QuickTextTools";
+import { RandomPicker, SplitBill } from "../_everyday/QuickGroupTools";
+import { NoticeMaker, NameLabels } from "../_everyday/NoticeAndLabels";
 
 const panels: Record<string, React.ComponentType> = {
+  signature: SignatureTool,
+  "text-diff": TextDiff,
+  "text-cleaner": TextCleaner,
+  "random-picker": RandomPicker,
+  "split-bill": SplitBill,
+  "notice-maker": NoticeMaker,
+  "name-labels": NameLabels,
   "photo-table": PhotoTable,
   "poster-calendar": PosterCalendar,
   "warranty-tracker": WarrantyTracker,

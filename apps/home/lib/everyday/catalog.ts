@@ -1,4 +1,5 @@
 import type { ToolInfo } from "../tools";
+import { newTools } from "./new-tools-catalog";
 
 type EverydayTool = ToolInfo & {
   lead: string;
@@ -8,6 +9,7 @@ type EverydayTool = ToolInfo & {
 };
 
 export const everydayTools = [
+  ...newTools,
   {
     slug: "photo-table",
     name: "사진 속 표를 엑셀로",
