@@ -2,21 +2,23 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import BrandMark from "../BrandMark";
 
 const NAV_ITEMS = [
-  { label: "홈",   href: "/"        },
-  { label: "도구", href: "/tools"   },
-  { label: "소개", href: "/about"   },
+  { label: "홈", href: "/" },
+  { label: "도구", href: "/tools" },
+  { label: "소개", href: "/about" },
   { label: "문의", href: "/contact" },
 ];
 
 // 홈("/")은 정확히 같을 때만, 나머지는 하위 주소까지 (도구 → /tools/연봉 계산기도 '도구')
-const isOn = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+const isOn = (pathname: string, href: string) =>
+  href === "/" ? pathname === "/" : pathname.startsWith(href);
 
 export default function Header() {
-  const pathname  = usePathname();
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen]  = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -25,64 +27,44 @@ export default function Header() {
   }, []);
 
   // 라우트 이동 시 메뉴 닫기
-  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   // 메뉴 열릴 때 스크롤 잠금
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    if (menuOpen) window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", closeOnEscape);
+    };
   }, [menuOpen]);
 
   const hasBg = scrolled || menuOpen;
 
   return (
     <>
-      <header style={{
-        position: "fixed", top: 0, left: 0, right: 0,
-        height: "var(--nav-height)", zIndex: 100,
-        background: hasBg ? "rgba(245,244,240,0.96)" : "transparent",
-        backdropFilter: hasBg ? "blur(16px)" : "none",
-        borderBottom: hasBg ? "1px solid var(--border)" : "1px solid transparent",
-        transition: "background 0.3s, border-color 0.3s",
-        /* 로고 ↔ nav ↔ 햄버거 정렬 */
-        display: "flex", alignItems: "center",
-        justifyContent: "space-between",
-        padding: "0 clamp(16px, 4vw, 48px)",
-        gap: "16px",
-      }}>
-
+      <header className={"site-header" + (hasBg ? " elevated" : "")}>
         {/* 로고 */}
-        <Link href="/" style={{
-          fontWeight: 900,
-          fontSize: "clamp(18px, 2.5vw, 24px)",
-          color: "var(--text-primary)",
-          textDecoration: "none",
-          letterSpacing: "-0.5px",
-          flexShrink: 0,
-        }}>
+        <Link href="/" className="site-brand" aria-label="TrendKit 홈">
+          <BrandMark />
           TrendKit
         </Link>
 
         {/* 데스크탑 nav */}
-        <nav className="desktop-nav" style={{
-          display: "flex", alignItems: "center", gap: "4px",
-        }}>
+        <nav className="desktop-nav" aria-label="주 메뉴">
           {NAV_ITEMS.map((item) => {
             const isActive = isOn(pathname, item.href);
             return (
-              <Link key={item.label} href={item.href} style={{
-                padding: "8px 20px",
-                fontSize: "15px",
-                fontWeight: isActive ? 700 : 500,
-                color: isActive ? "var(--text-primary)" : "var(--text-secondary)",
-                textDecoration: "none",
-                borderRadius: "var(--radius-sm)",
-                background: isActive ? "rgba(0,0,0,0.06)" : "transparent",
-                transition: "all 0.15s",
-                /* 터치 영역 확보 */
-                minHeight: "40px",
-                display: "flex", alignItems: "center",
-              }}>
+              <Link
+                key={item.label}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+              >
                 {item.label}
               </Link>
             );
@@ -95,13 +77,20 @@ export default function Header() {
           onClick={() => setMenuOpen((v) => !v)}
           aria-label={menuOpen ? "메뉴 닫기" : "메뉴 열기"}
           aria-expanded={menuOpen}
+          aria-controls="mobile-site-nav"
         >
-          <span /><span /><span />
+          <span />
+          <span />
+          <span />
         </button>
       </header>
 
       {/* 모바일 드로어 */}
-      <nav className={`mobile-nav${menuOpen ? " open" : ""}`}>
+      <nav
+        id="mobile-site-nav"
+        className={`mobile-nav${menuOpen ? " open" : ""}`}
+        aria-label="휴대폰 주 메뉴"
+      >
         {NAV_ITEMS.map((item) => {
           const isActive = isOn(pathname, item.href);
           return (
@@ -109,6 +98,8 @@ export default function Header() {
               key={item.label}
               href={item.href}
               className={isActive ? "active" : ""}
+              aria-current={isActive ? "page" : undefined}
+              onClick={() => setMenuOpen(false)}
             >
               {item.label}
             </Link>
@@ -121,8 +112,10 @@ export default function Header() {
         <div
           onClick={() => setMenuOpen(false)}
           style={{
-            position: "fixed", inset: 0, zIndex: 98,
-            background: "rgba(0,0,0,0.25)",
+            position: "fixed",
+            inset: 0,
+            zIndex: 98,
+            background: "rgba(15,23,42,0.12)",
           }}
         />
       )}

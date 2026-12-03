@@ -7,7 +7,7 @@
 .tk-title { font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; margin: 0 0 10px; }
 .tk-lead { font-size: 15.5px; color: var(--text-secondary); line-height: 1.7; margin: 0 0 24px; word-break: keep-all; }
 
-.tk-panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; }
+.tk-panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 20px; padding: 26px; box-shadow: var(--shadow-md); }
 @media (max-width: 600px) { .tk-panel { padding: 18px; } .tk-wrap { padding-left: 16px; padding-right: 16px; } }
 
 .tk-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; align-items: start; }

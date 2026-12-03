@@ -1,13 +1,21 @@
 import Link from "next/link";
 import { CATALOG } from "@/lib/catalog";
+import BrandMark from "../BrandMark";
 
 /* =========================
    링크 데이터
    ========================= */
 // 도구는 전부 나열하지 않고 추천 6개 + 전체 보기 (도구가 늘어도 푸터 길이가 그대로)
-const FOOTER_LINKS: Record<string, { label: string; href: string; external?: boolean }[]> = {
+const FOOTER_LINKS: Record<
+  string,
+  { label: string; href: string; external?: boolean }[]
+> = {
   도구: [
-    ...CATALOG.slice(0, 6).map((c) => ({ label: c.name, href: c.href, external: c.external })),
+    ...CATALOG.slice(0, 6).map((c) => ({
+      label: c.name,
+      href: c.href,
+      external: c.external,
+    })),
     { label: `전체 도구 ${CATALOG.length}개 →`, href: "/tools" },
   ],
   회사: [
@@ -34,27 +42,24 @@ export default function Footer() {
   return (
     <footer
       style={{
-        background: "#111",
-        color: "#6b7280",
-        borderTop: "1px solid rgba(255,255,255,0.06)",
-        padding: "48px 0 24px",
+        background: "var(--bg-muted)",
+        color: "var(--text-secondary)",
+        borderTop: "1px solid var(--border)",
+        padding: "56px 0 24px",
       }}
     >
       {/* 컨테이너 (메인과 정렬 맞춤) */}
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: "0 auto",
-          padding: "0 24px",
-        }}
-      >
+      <div className="container-main">
         {/* =========================
             상단 영역
         ========================= */}
         <div className="footer-top">
           {/* 브랜드 */}
           <div className="footer-brand">
-            <span className="footer-brand-title">TrendKit</span>
+            <span className="footer-brand-title">
+              <BrandMark />
+              TrendKit
+            </span>
             <p className="footer-brand-desc">
               설치 없이 브라우저에서 바로 사용하는
               <br />
@@ -113,18 +118,20 @@ export default function Footer() {
         }
 
         .footer-brand-title {
-          display: block;
+          display: flex;
+          align-items: center;
+          gap: 9px;
           margin-bottom: 10px;
           font-size: 20px;
           font-weight: 700;
-          color: #fff;
+          color: var(--text-primary);
         }
 
         .footer-brand-desc {
           margin: 0;
           font-size: 14px;
           line-height: 1.7;
-          color: #6b7280;
+          color: var(--text-secondary);
         }
 
         /* ===== 핵심: 2 x 2 구조 ===== */
@@ -138,7 +145,7 @@ export default function Footer() {
           margin-bottom: 12px;
           font-size: 14px;
           font-weight: 700;
-          color: #fff;
+          color: var(--text-primary);
         }
 
         .footer-list {
@@ -154,17 +161,17 @@ export default function Footer() {
         .footer-link {
           display: block;
           font-size: 14px;
-          color: #6b7280;
+          color: var(--text-secondary);
           text-decoration: none;
         }
 
         .footer-link:hover {
-          color: #fff;
+          color: var(--brand);
         }
 
         /* ===== 저작권 ===== */
         .footer-copy {
-          border-top: 1px solid rgba(255,255,255,0.06);
+          border-top: 1px solid var(--border);
           padding-top: 18px;
           font-size: 13px;
         }
