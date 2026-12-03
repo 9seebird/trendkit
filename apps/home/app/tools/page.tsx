@@ -7,9 +7,9 @@ import CatalogGrid from "../_components/CatalogGrid";
 import { CATALOG } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "전체 도구 — 서명, 글 비교, 더치페이, PDF·이미지·엑셀 도구",
+  title: "전체 도구 — 업체 정보 비교, 서명, 글 비교, PDF·이미지·엑셀 도구",
   description:
-    "설치 없이 바로 쓰는 무료 도구 모음. 투명 서명 PNG, 글 차이 비교·복사 글 정리, 랜덤 추첨, 더치페이, 안내문·이름표 인쇄, PDF·엑셀·이미지 변환, 계산기와 여행 도구를 검색하고 즐겨찾기하세요.",
+    "설치 없이 바로 쓰는 무료 도구 모음. 네이버·카카오·예약 채널의 업체 정보 비교, 서명 PNG, 글 차이 비교, PDF·엑셀·이미지 변환, 계산기와 여행 도구를 검색하고 즐겨찾기하세요.",
   alternates: { canonical: "/tools" },
 };
 

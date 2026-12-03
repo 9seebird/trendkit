@@ -7,8 +7,8 @@ assert.ok(['localhost','127.0.0.1','[::1]'].includes(base.hostname),'Use a local
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll("'",'&#x27;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const sitemap=await fetch(new URL('/sitemap.xml',base)).then(r=>r.text());
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]));
-assert.equal(urls.length,37);
-assert.equal(new Set(urls.map(u=>u.href)).size,37);
+assert.equal(urls.length,38);
+assert.equal(new Set(urls.map(u=>u.href)).size,38);
 assert.equal(Object.keys(TOOL_GUIDES).length,22);
 assert.ok(!sitemap.includes('<lastmod>'),'Do not invent page modification timestamps');
 const titles=new Set();let checked=0,guides=0;

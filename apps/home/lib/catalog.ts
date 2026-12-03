@@ -37,6 +37,7 @@ const SERVICES: CatalogItem[] = [
 // 홈, 전체 도구, 푸터에서 공통으로 쓰는 순서. 목록에 없는 새 도구는 뒤에 표시한다.
 const CATALOG_ORDER = [
   "trip",
+  "business-info-audit",
   "subscription-cancel",
   "keys",
   "pdf",

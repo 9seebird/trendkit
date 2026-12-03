@@ -131,3 +131,11 @@ Follow the user's branch preference. If the user has asked to work directly on `
 - 홈 애드핏은 소개 다음, `/tools`는 첫 8개 카드 다음, 상세는 사용 영역과 설명 사이에 한 개씩이다. `CatalogGrid`의 ad 슬롯은 필터 변경으로 remount하지 않는다. `lib/ads.ts`의 승인 단위·실제 폭 기준과 페이지당 한 슬롯을 유지한다. 최초 선택 뒤 창 크기 변경은 기존 배너 표시/숨김만 바꾸며 광고를 재요청하지 않는다.
 - 애드센스는 `NEXT_PUBLIC_ADSENSE_ENABLED=true`, 실제 client/slot, 운영 hostname·홈 경로가 모두 맞을 때만 SDK를 부른다. 심사용 소유 확인 메타는 별개로 유지한다. 승인 후 새 도구 목록을 사이에 둔 별도 수동 슬롯을 사용한다. 계정의 자동 광고 설정까지 이 플래그로 제어한다고 설명하지 않는다.
 - 검증은 home production build·`tests/ads.mjs` 및 기존 기능 테스트·로컬 3197에서 `tests/seo.mjs`를 실행한다. 공개 37개 페이지/22개 안내의 canonical·제목·실제 안내·private/404와 페이지당 광고 한 개를 검사한다. 브라우저에서 PC/360px과 목록 검색 후 슬롯 유지·미리보기 SDK 차단을 확인한다. 운영 소재와 수익 확인은 배포 후 별도다. 배포는 현재 사용자 지시를 따르고 main 명령을 전달한다.
+
+## 업체 정보 비교 도구 (2026-12-03)
+
+- 프로젝트 `docs/trendkit-business-info-audit.md`를 읽는다. `/tools/business-info-audit`는 업주가 확정한 기준값과 채널별 입력값의 **표기 차이**를 보여준다. 빈 값은 `비교 전`이며 오류로 단정하지 않는다. 주소 도로명/지번의 동일 여부와 실제 고객 행동은 추측하지 않는다.
+- `lib/business-audit.ts`가 업종별 필드·채널·비교 규칙을 정의한다. `app/tools/business-info-audit/BusinessAudit.tsx`는 네이버·카카오·여기어때·NOL·홈페이지·기타 채널의 링크와 게시 정보를 받는다. 임의 URL을 서버에서 크롤링하지 않는다.
+- `/api/business-listing`은 공식 네이버 지역 검색·카카오 로컬 키워드 API만 호출한다. 서버 전용 `NAVER_SEARCH_CLIENT_ID`, `NAVER_SEARCH_CLIENT_SECRET`, `KAKAO_REST_API_KEY`가 없으면 직접 입력 경로로 안내한다. 후보는 사용자가 같은 업체인지 직접 선택한다. 네이버 API는 전화번호를 반환하지 않는다. 실제 키·공급자 응답 통합 검증 전 자동 정확도를 주장하지 않는다.
+- 기존 `ToolPage`의 애드핏 단일 슬롯을 그대로 사용한다. 승인 단위/키를 새로 만들거나 바꾸지 않는다. 메타데이터·카탈로그·sitemap 연결을 함께 확인한다. 공개 페이지 수는 새 경로 포함 38개다.
+- 검증: home production build, `node --experimental-strip-types --test apps/home/tests/business-audit.mjs apps/home/tests/ads.mjs`, 로컬 `SEO_TEST_BASE=... node --experimental-strip-types apps/home/tests/seo.mjs`, PC/360px 비교·광고·원본 링크. 운영 키 사용 전 제공사 이용 조건과 전역 호출 제한을 검토한다. 배포와 Git 업로드는 현재 사용자 지시를 따른다.

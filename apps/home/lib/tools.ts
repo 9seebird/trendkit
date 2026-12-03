@@ -101,6 +101,13 @@ export const TOOLS: ToolInfo[] = [
       "스포티파이 해지",
     ],
   },
+  {
+    slug: "business-info-audit",
+    name: "업체 정보 비교",
+    short: "네이버·카카오·예약 채널·홈페이지의 업체 정보를 비교하고 수정 항목 정리",
+    icon: "🏪", iconBg: "#dbeafe", group: "분석",
+    keywords: ["업체 정보 비교", "네이버 카카오 업체 정보", "플레이스 정보 점검", "숙소 채널 정보 비교", "음식점 정보 불일치"],
+  },
   ...everydayTools,
 ];
 
