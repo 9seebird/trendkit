@@ -2,12 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-
-// 카카오 애드핏 광고단위 (매체: trendkit / trendkit.app)
-export const ADFIT_UNITS = {
-  pc: { unit: "DAN-jOpDNz4ve9XF9oWQ", width: 728, height: 90 },
-  mobile: { unit: "DAN-TcVxmySMIFIuin4t", width: 320, height: 100 },
-};
+import { ADFIT_UNITS, adFitSize } from "@/lib/ads";
 
 type AdFitAdProps = {
   label?: string;
@@ -20,8 +15,12 @@ type AdFitAdProps = {
 export default function AdFitAd({ label = "Advertisement", className = "", style }: AdFitAdProps) {
   const ref = useRef<HTMLModElement>(null);
   const container = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState<"pc" | "mobile" | "hidden">("pc");
+  const [size, setSize] = useState<"pc" | "mobile">("pc");
   const [measured, setMeasured] = useState(false);
+  const [fits, setFits] = useState(false);
+  const selected = useRef<"pc" | "mobile" | null>(null);
+  const initialized = useRef(false);
+  const sdkScript = useRef<HTMLScriptElement | null>(null);
   const unit = size === "mobile" ? ADFIT_UNITS.mobile : ADFIT_UNITS.pc;
 
   useEffect(() => {
@@ -29,7 +28,11 @@ export default function AdFitAd({ label = "Advertisement", className = "", style
     if (!element) return;
     const measure = () => {
       const width = element.clientWidth;
-      setSize(width >= ADFIT_UNITS.pc.width ? "pc" : width >= ADFIT_UNITS.mobile.width ? "mobile" : "hidden");
+      if (!selected.current) {
+        selected.current = adFitSize(width);
+        if (selected.current) setSize(selected.current);
+      }
+      setFits(!!selected.current && width >= ADFIT_UNITS[selected.current].width);
       setMeasured(true);
     };
     measure();
@@ -40,37 +43,42 @@ export default function AdFitAd({ label = "Advertisement", className = "", style
 
   useEffect(() => {
     const ins = ref.current;
-    if (!ins || !measured || size === "hidden" || window.location.hostname !== "trendkit.app") return;
+    if (!ins || !measured || !fits || initialized.current || window.location.hostname !== "trendkit.app") return;
+    initialized.current = true;
     const script = document.createElement("script");
     script.src = "https://t1.kakaocdn.net/kas/static/ba.min.js";
     script.async = true;
+    script.charset = "utf-8";
     document.body.appendChild(script);
-    return () => {
-      script.remove();
-    };
-  }, [measured, size]);
+    sdkScript.current = script;
+  }, [measured, size, fits]);
+  useEffect(() => () => { sdkScript.current?.remove(); }, []);
 
   return (
     <div
       ref={container}
       className={`adfit-wrap ${className}`.trim()}
       aria-label={label}
+      data-ad-state={!measured ? "measuring" : fits ? "ready" : "too-narrow"}
       style={{
         width: "100%",
         maxWidth: "100%",
+        position: "relative",
         display: "flex",
+        paddingTop: !measured || fits ? 18 : 0,
         alignItems: "center",
         justifyContent: "center",
         overflow: "hidden",
-        minHeight: size === "mobile" ? "100px" : "90px",
+        minHeight: !measured || fits ? unit.height : 0,
         ...style,
       }}
     >
+      {(!measured || fits) && <span className="ad-label" aria-hidden="true">광고</span>}
       <ins
         key={size}
         ref={ref}
         className="kakao_ad_area"
-        style={{ display: size === "hidden" ? "none" : "block", maxWidth: "100%" }}
+        style={{ display: "none", width: unit.width, height: unit.height, flex: "none", visibility: fits ? "visible" : "hidden" }}
         data-ad-unit={unit.unit}
         data-ad-width={String(unit.width)}
         data-ad-height={String(unit.height)}

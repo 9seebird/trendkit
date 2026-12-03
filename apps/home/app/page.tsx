@@ -69,9 +69,9 @@ export default function HomePage() {
                   <span aria-hidden="true">✦</span> 일상에 필요한 작은 도구들
                 </span>
                 <h1>
-                  작은 일은 가볍게,
+                  필요한 무료 도구,
                   <br />
-                  <span>일상은 더 편하게.</span>
+                  <span>설치 없이 바로.</span>
                 </h1>
                 <p>
                   사진·글·계산부터 모임 준비까지.
@@ -139,7 +139,7 @@ export default function HomePage() {
         </section>
 
         <div className="container-main home-after-hero-ad">
-          <AdSenseAd label="홈 상단 광고" />
+          <AdFitAd label="홈 콘텐츠 사이 광고" />
         </div>
 
         {/* ══ 서비스 미리보기 ══ */}
@@ -159,6 +159,10 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+        {/* 승인 후에만 활성화. 애드핏과 새 도구 콘텐츠를 사이에 두고 분리한다. */}
+        <div className="container-main home-adsense-ad">
+          <AdSenseAd label="홈 도구 모음 위 광고" />
+        </div>
         {/* 전체 도구 — 분류 탭 + 카드 (도구 목록 페이지와 같은 부품) */}
         <section className="section-pad home-all-tools">
           <div className="container-main">
@@ -178,11 +182,6 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-        <div className="container-main home-footer-ad">
-          <AdSenseAd label="홈 하단 광고" />
-          {/* 카카오 애드핏 (매체: trendkit) */}
-          <AdFitAd label="홈 하단 광고" style={{ margin: "24px auto" }} />
-        </div>
       </main>
       <Footer />
     </>

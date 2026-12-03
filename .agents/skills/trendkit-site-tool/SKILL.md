@@ -38,7 +38,7 @@ The service suggestions and curated instructions come from `apps/home/lib/subscr
 - trendkit.app의 도구 상세는 ToolPage에서 공통 AdFitAd 배너를 한 번 넣는다. 도구 사용 영역과 설명 사이에 배치한다.
 - 홈과 도구 상세는 승인된 trendkit 매체의 PC 하단(728×90), 모바일 하단(320×100) 광고단위를 공유한다. 광고단위별 보고서에서 홈과 도구 노출은 함께 집계된다. 별도로 집계할 때만 매체 안에 도구용 광고단위를 발급한다.
 - AdFitAd는 배너 컨테이너 폭을 확인한 뒤 해당 크기의 광고단위를 설정하고 trendkit.app에서만 카카오 스크립트를 불러온다. 배너가 들어갈 폭이 부족하면 광고를 호출하지 않는다. 320px 도구 상세 화면에서는 본문 좌우 여백을 활용해 전체 크기를 확보한다.
-- 로컬 검증에서는 승인 도메인의 요청을 테스트 서버로 연결하고 카카오 스크립트를 응답 대체해 PC·모바일 크기, 도구 간 이동 시 슬롯 수, 미리보기 호스트에서의 호출 차단을 확인한다. 실제 소재 노출은 운영에서 확인한다.
+- 로컬 검증에서는 PC·모바일 크기, 도구 간 이동 시 슬롯 수, 미리보기 호스트에서의 SDK 호출 차단을 확인한다. 실제 소재 노출은 운영에서 확인하며 테스트 광고를 클릭하지 않는다.
 
 ## 도구 UI와 긴 데이터 표시
 
@@ -113,7 +113,7 @@ Follow the user's branch preference. If the user has asked to work directly on `
 - 관리자 비밀번호는 기존 환경변수를 유지하며 없거나 [SENSITIVE] 대체값이면 인증을 차단한다. 기본 비밀번호/고정 서명 비밀로 운영을 열지 않는다. 쿠키 30분·HttpOnly·SameSite=Lax·운영 Secure를 유지한다.
 - 검증: `node --experimental-strip-types --test apps/home/tests/quick-tools.mjs`, home production build, 격리 Postgres/PostgREST 권한·중복·API 검증, 브라우저 모바일/도구 전달/실제 PNG 크기/관리자 표시를 확인한다. 실제 광고 소재와 통계 수집 성공은 운영에서 확인한다. 기존 승인 단위를 바꾸거나 테스트 광고를 클릭하지 않는다.
 
-- 모바일 배너: 360px 데스크톱 브라우저의 스크롤바까지 고려해 400px 이하에서는 상세/목록 광고 wrapper의 좌우 16px 여백을 풀고 홈 광고 컨테이너 padding을 제거한다. AdFitAd는 ResizeObserver 측정이 끝난 뒤 맞는 단위를 호출하며, 단위가 바뀌면 ins를 새로 만들어 중복 iframe을 남기지 않는다. 360px에서 실제 가용 폭 345px·배너 높이 100px을 확인했다. 좁아서 320px도 확보할 수 없으면 호출하지 않는다.
+- 모바일 배너: 360px 데스크톱 브라우저의 스크롤바까지 고려해 400px 이하에서는 상세/목록 광고 wrapper의 좌우 16px 여백을 풀고 홈 광고 컨테이너 padding을 제거한다. AdFitAd는 ResizeObserver 최초 측정 뒤 맞는 단위를 고정하며, 이후 폭이 부족하면 기존 광고를 숨긴다. 크기 변경으로 광고를 새로 요청하지 않는다. 360px에서 실제 가용 폭 345px·배너 높이 100px을 확인했다. 좁아서 320px도 확보할 수 없으면 호출하지 않는다.
 
 ## 결과 이미지·이름 있는 작업 저장
 
@@ -123,3 +123,11 @@ Follow the user's branch preference. If the user has asked to work directly on `
 - 가격 비교 복원은 진행 중인 링크 요청을 취소하고 사진 판독기를 복원 버전으로 remount해 오래된 응답이 덮어쓰지 못하게 한다. 저장한 가격은 자동 갱신되지 않는다. 기존 짐의 현재 상태·여행 저장 키를 새 공통 키로 이전하지 않는다.
 - 안내문은 `notice-presets.ts`의 12종과 편집 가능 문구, 라벨은 일반 mm 크기 3종이다. 날짜·연락처를 추정하거나 특정 시판 라벨지 호환을 주장하지 않는다. 저장/공유 데이터는 서버·URL·통계로 보내지 않고 기기 간 동기화/영구 보관을 약속하지 않는다. 기존 광고 단위/배치도 유지한다.
 - 검증은 `node --experimental-strip-types --test apps/home/tests/quick-tools.mjs apps/home/tests/saved-work-and-images.mjs`, production build, 320~360px UI, 저장/새로고침/복원, 실제 PNG 치수·ZIP 엔트리/CRC와 전체 결과 보존으로 한다. OS 공유창의 실제 타인 전송을 테스트 완료로 꾸미지 않는다.
+
+
+## 검색 연결·광고 배치 유지보수
+
+- 프로젝트 `docs/trendkit-seo-and-ads.md`를 읽는다. `lib/tool-guides.ts`의 22개 도구 검색 제목·설명·예시·제약·FAQ는 `ToolGuide`와 `EverydayPage`가 서버 렌더링한다. 기능이 바뀌면 화면 설명과 검색 메타데이터를 함께 고친다. 근거 없는 수정 시각을 sitemap에 넣지 않으며 색인·순위·광고 승인을 보장하지 않는다.
+- 홈 애드핏은 소개 다음, `/tools`는 첫 8개 카드 다음, 상세는 사용 영역과 설명 사이에 한 개씩이다. `CatalogGrid`의 ad 슬롯은 필터 변경으로 remount하지 않는다. `lib/ads.ts`의 승인 단위·실제 폭 기준과 페이지당 한 슬롯을 유지한다. 최초 선택 뒤 창 크기 변경은 기존 배너 표시/숨김만 바꾸며 광고를 재요청하지 않는다.
+- 애드센스는 `NEXT_PUBLIC_ADSENSE_ENABLED=true`, 실제 client/slot, 운영 hostname·홈 경로가 모두 맞을 때만 SDK를 부른다. 심사용 소유 확인 메타는 별개로 유지한다. 승인 후 새 도구 목록을 사이에 둔 별도 수동 슬롯을 사용한다. 계정의 자동 광고 설정까지 이 플래그로 제어한다고 설명하지 않는다.
+- 검증은 home production build·`tests/ads.mjs` 및 기존 기능 테스트·로컬 3197에서 `tests/seo.mjs`를 실행한다. 공개 37개 페이지/22개 안내의 canonical·제목·실제 안내·private/404와 페이지당 광고 한 개를 검사한다. 브라우저에서 PC/360px과 목록 검색 후 슬롯 유지·미리보기 SDK 차단을 확인한다. 운영 소재와 수익 확인은 배포 후 별도다. 배포는 현재 사용자 지시를 따르고 main 명령을 전달한다.

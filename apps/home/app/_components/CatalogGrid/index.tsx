@@ -7,8 +7,9 @@ import ToolCard from "../ToolCard";
 import { CATALOG, CATEGORIES, type Category } from "@/lib/catalog";
 import { useToolLibrary } from "../ToolLibrary";
 import { clearRecentTools } from "@/lib/tool-activity";
+import type { ReactNode } from "react";
 
-export default function CatalogGrid({ limit }: { limit?: number }) {
+export default function CatalogGrid({ limit, ad }: { limit?: number; ad?: ReactNode }) {
   const [cat, setCat] = useState<Category | "전체">("전체");
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<"all" | "favorites" | "recent">("all");
@@ -149,10 +150,14 @@ export default function CatalogGrid({ limit }: { limit?: number }) {
         })}
       </div>
       <div className="tk-cards">
-        {shown.map((item) => (
+        {(ad ? shown.slice(0, 8) : shown).map((item) => (
           <ToolCard key={item.key} item={item} />
         ))}
       </div>
+      {ad && <div className="tk-catalog-ad" hidden={!shown.length}>{ad}</div>}
+      {ad && shown.length > 8 && <div className="tk-cards">
+        {shown.slice(8).map((item) => <ToolCard key={item.key} item={item} />)}
+      </div>}
       {!shown.length && (
         <p className="tk-catalog-empty" role="status">
           {scope === "favorites" && !library.favorites.length

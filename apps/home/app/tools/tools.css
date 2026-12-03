@@ -407,3 +407,11 @@ html:has(.tk-editor-dialog[open]) { overflow: hidden; }
   .tk-image-foot { padding: 14px; }
 }
 @media print { .tk-saved-work,.tk-image-dialog { display: none !important; } }
+.tk-guide { margin-top: 28px; }
+.tk-guide ol { padding-left: 24px; display: grid; gap: 8px; }
+.tk-guide h3 { font-size: 16px; margin: 24px 0 8px; }
+.tk-guide-example { padding: 18px 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; margin-top: 22px; }
+.tk-guide-example h3 { margin: 0 0 12px; }
+.tk-guide-example dl { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 10px; margin: 0; }
+.tk-guide-example dt { font-weight: 700; color: #2563eb; }
+.tk-guide-example dd { margin: 0; overflow-wrap: anywhere; }

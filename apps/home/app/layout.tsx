@@ -66,13 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           `}
         </Script>
         {/* End Google Analytics */}
-        {adsenseClientId ? (
-          <Script
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
-            strategy="afterInteractive"
-            crossOrigin="anonymous"
-          />
-        ) : null}
+        {/* 광고 SDK는 승인 후 AdSenseAd의 명시적 활성화 조건을 만족할 때만 불러온다. */}
       </head>
       <body suppressHydrationWarning><ToolVisitTracker />{children}</body>
     </html>

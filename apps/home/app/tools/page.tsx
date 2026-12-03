@@ -76,10 +76,7 @@ export default function ToolsIndex() {
             별도 서비스입니다.
           </p>
         </div>
-        <CatalogGrid />
-        <div className="tk-tool-ad">
-          <AdFitAd label="도구 목록 광고" />
-        </div>
+        <CatalogGrid ad={<AdFitAd label="도구 목록 중간 광고" />} />
         <section className="tk-article">
           <h2>TrendKit 도구는 이렇게 만들어요</h2>
           <p>

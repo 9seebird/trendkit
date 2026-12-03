@@ -1,6 +1,6 @@
 // 도구 페이지 공통 틀 — 머리말·광고·설명 글·자주 묻는 질문·관련 도구.
 // 도구 자체(입력·계산)는 각 페이지의 클라이언트 컴포넌트가 children 으로 들어온다.
-// 설명 글과 FAQ 는 서버에서 그려 검색엔진이 읽을 수 있게 한다 (광고 승인·단가에도 중요).
+// 설명 글과 FAQ는 서버에서 그려 이용자와 검색엔진이 바로 읽을 수 있게 한다.
 import Link from "next/link";
 import Header from "../../_components/Header";
 import Footer from "../../_components/Footer";
@@ -104,6 +104,7 @@ export function toolMetadata(slug: string, title: string, description: string) {
     description,
     keywords: t.keywords,
     alternates: { canonical: `/tools/${slug}` },
-    openGraph: { title: `${title} | TrendKit`, description, url: `/tools/${slug}` },
+    openGraph: { type: "website", locale: "ko_KR", siteName: SITE.name, title: `${title} | TrendKit`, description, url: `/tools/${slug}` },
+    twitter: { card: "summary", title: `${title} | TrendKit`, description },
   };
 }

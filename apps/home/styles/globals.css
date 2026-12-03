@@ -116,7 +116,11 @@ a,button,input,textarea,select,summary { -webkit-tap-highlight-color: transparen
 .home-new-tools { border-top: 1px solid #eef2f8; padding-bottom: 56px; }
 .home-all-tools { padding-top: 56px; border-top: 1px solid #eef2f8; }
 .home-section-heading { margin-bottom: 28px; }
-.home-footer-ad { padding-bottom: 32px; }
+.home-after-hero-ad { padding-top: 24px; padding-bottom: 32px; }
+.ad-label { position: absolute; top: 0; left: 0; width: 100%; text-align: center; font-size: 10px; line-height: 14px; color: var(--text-muted); font-weight: 400; }
+.tk-catalog-ad { margin: 32px 0; }
+.tk-catalog-ad[hidden] { display: none; }
+@media print { .adfit-wrap,.adsense-wrap { display: none !important; } }
 
 /* Tool discovery cards */
 .tk-cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
@@ -262,7 +266,7 @@ a,button,input,textarea,select,summary { -webkit-tap-highlight-color: transparen
   .tk-tabs button { padding-inline: 10px; font-size: 11px; }
   .card { padding: 20px; }
 }
-@media(max-width:400px) { .home-footer-ad { padding-inline: 0; } }
+@media(max-width:400px) { .home-after-hero-ad,.home-adsense-ad { padding-inline: 0; } .tk-catalog-ad { margin-inline: -16px; } }
 @media(prefers-reduced-motion:reduce) {
   html { scroll-behavior: auto; }
   *,*::before,*::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
