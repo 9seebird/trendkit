@@ -8,13 +8,10 @@ import { sendToTool } from "@/lib/tool-handoff";
 import { trackTool } from "@/lib/tool-activity";
 import { downloadFile, NumberInput, TextArea, TextInput } from "./shared";
 import PrintImages from "./PrintImages";
+import SavedWork from "../_components/SavedWork";
+import { isNoticeDraft } from "@/lib/everyday/saved-work";
+import { noticePresets as presets } from "@/lib/everyday/notice-presets";
 
-const presets = {
-  holiday: { label: "휴무 안내", title: "휴무 안내", body: "매장 사정으로 오늘 하루 쉬어갑니다.\n\n내일 정상 영업합니다.\n이용에 참고해 주세요.", footer: "찾아주셔서 감사합니다." },
-  away: { label: "잠시 부재중", title: "잠시 자리를 비웁니다", body: "잠시 후 돌아오겠습니다.\n\n급한 용무는 아래 연락처로\n연락해 주세요.", footer: "연락처를 입력하세요" },
-  wifi: { label: "와이파이", title: "와이파이 안내", body: "네트워크: 여기에 이름 입력\n비밀번호: 여기에 비밀번호 입력", footer: "편하게 이용하세요." },
-  free: { label: "직접 만들기", title: "알려드립니다", body: "안내할 내용을 입력하세요.", footer: "" },
-};
 async function imageFromData(data: string) { return await (await fetch(data)).blob(); }
 
 export function NoticeMaker() {
@@ -60,6 +57,10 @@ export function NoticeMaker() {
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
   return <div className="tk-panel quick-panel">
+    <SavedWork tool="notice-maker" label="안내문" value={{ preset, title, body, footer, accent, qr, qrText }} validate={isNoticeDraft} onLoad={v => {
+      setPreset(v.preset in presets ? v.preset as keyof typeof presets : "free"); setTitle(v.title); setBody(v.body); setFooter(v.footer); setAccent(v.accent); setQr(v.qr); setQrText(v.qrText); setPrinting([]);
+    }} />
+    <h2>어떤 안내문이 필요한가요?</h2>
     <div className="tk-seg" role="group" aria-label="안내문 양식">{Object.entries(presets).map(([key, value]) => <button type="button" key={key} aria-pressed={preset === key} onClick={() => { setPreset(key as keyof typeof presets); setTitle(value.title); setBody(value.body); setFooter(value.footer); }}>{value.label}</button>)}</div>
     <div className="quick-design-grid"><div className="quick-panel">
       <TextInput label="안내문 제목" value={title} onChange={setTitle} maxLength={80} />
@@ -68,7 +69,7 @@ export function NoticeMaker() {
       <label className="tk-field"><span>강조색</span><input type="color" value={accent} onChange={e => setAccent(e.target.value)} /></label>
       <label className="quick-check"><input type="checkbox" checked={qr} onChange={e => setQr(e.target.checked)} />QR 코드 넣기</label>
       {qr && <TextArea label="QR에 넣을 링크·글" value={qrText} onChange={setQrText} maxLength={500} placeholder="예: https://example.com" />}
-      <p className="tk-note">인쇄 전 문구와 QR을 확인하세요. 긴 문구는 글꼴 크기가 자동으로 줄어듭니다.</p>
+      <p className="tk-note">서식의 날짜·시간·장소·연락처를 실제 내용으로 바꿔 주세요. 긴 문구는 글꼴 크기가 자동으로 줄어듭니다.</p>
     </div><div className="quick-design-preview" aria-label="안내문 미리보기">{data ? <img src={data} alt="만든 안내문 미리보기" /> : <p>{error || "미리보기 만드는 중…"}</p>}</div></div>
     {error && <p className="tk-warn" role="alert">{error}</p>}
     <div className="ev-actions"><button className="tk-btn" type="button" disabled={!data || busy} onClick={() => void save(false)}>안내문 PNG 저장</button>
@@ -146,6 +147,11 @@ export function NameLabels() {
       <TextArea label="이름 목록" value={text} onChange={v => { setText(v); setPage(0); }} maxLength={20_000} placeholder="한 줄에 한 이름씩\n김하늘\n이바다 | 운영팀" />
       <TextInput label="공통 보조 문구 (선택)" value={subtitle} onChange={setSubtitle} maxLength={100} placeholder="예: 오늘의 모임" />
       <p className="tk-note">이름 뒤에 | 기호를 넣으면 그 이름만의 보조 문구를 지정할 수 있습니다.</p>
+      <div className="tk-seg" role="group" aria-label="라벨 크기 서식">{[
+        { label: "기본 62×31mm", width: "62", height: "31" },
+        { label: "이름표 90×54mm", width: "90", height: "54" },
+        { label: "작은 물건 40×20mm", width: "40", height: "20" },
+      ].map(p => <button type="button" key={p.label} aria-pressed={fields.width === p.width && fields.height === p.height && fields.margin === "10" && fields.gap === "2"} onClick={() => { setFields({ width: p.width, height: p.height, margin: "10", gap: "2" }); setPage(0); }}>{p.label}</button>)}</div>
       <div className="ev-grid">{([["width", "라벨 너비 (mm)"], ["height", "라벨 높이 (mm)"], ["margin", "종이 바깥 여백 (mm)"], ["gap", "라벨 사이 간격 (mm)"]] as const).map(([key, label]) => <NumberInput key={key} label={label} value={fields[key]} onChange={v => { setFields({ ...fields, [key]: v }); setPage(0); }} />)}</div>
       <NumberInput label="같은 이름 출력 수" value={repeat} onChange={v => { setRepeat(v); setPage(0); }} integer />
       <label className="quick-check"><input type="checkbox" checked={border} onChange={e => setBorder(e.target.checked)} />자르기용 테두리 표시</label>

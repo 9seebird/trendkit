@@ -114,3 +114,12 @@ Follow the user's branch preference. If the user has asked to work directly on `
 - 검증: `node --experimental-strip-types --test apps/home/tests/quick-tools.mjs`, home production build, 격리 Postgres/PostgREST 권한·중복·API 검증, 브라우저 모바일/도구 전달/실제 PNG 크기/관리자 표시를 확인한다. 실제 광고 소재와 통계 수집 성공은 운영에서 확인한다. 기존 승인 단위를 바꾸거나 테스트 광고를 클릭하지 않는다.
 
 - 모바일 배너: 360px 데스크톱 브라우저의 스크롤바까지 고려해 400px 이하에서는 상세/목록 광고 wrapper의 좌우 16px 여백을 풀고 홈 광고 컨테이너 padding을 제거한다. AdFitAd는 ResizeObserver 측정이 끝난 뒤 맞는 단위를 호출하며, 단위가 바뀌면 ins를 새로 만들어 중복 iframe을 남기지 않는다. 360px에서 실제 가용 폭 345px·배너 높이 100px을 확인했다. 좁아서 320px도 확보할 수 없으면 호출하지 않는다.
+
+## 결과 이미지·이름 있는 작업 저장
+
+- 프로젝트 `docs/trendkit-share-and-saved-work.md`를 참고한다. `_components/ResultImage.tsx`와 `lib/everyday/result-image.ts`는 더치페이·추첨/팀·짐 전체 원본을 PNG(1080px, 높이 최대 1920px) 여러 장으로 나눈다. 화면 필터/페이지를 내보내기에 사용하거나 긴 내용을 잘라 버리지 않는다. ZIP은 기존 JSZip을 재사용해 순차 렌더링한다.
+- 글꼴 준비·닫기/페이지 변경의 비동기 토큰·Blob URL 해제를 유지한다. Web Share는 실제 File의 canShare 결과로 표시하고, 미리 만든 File로 사용자 클릭에서 share를 바로 호출한다. 공유 취소를 오류로 취급하지 않으며 전송 대상 선택은 사용자에게 맡긴다.
+- `SavedWork.tsx`/`saved-work.ts`는 더치페이·안내문·상품 비교를 `trendkit:saved-work:v1:<tool>`에 도구별 최대 20개·직렬화 JSON 40만 UTF-16 코드 단위로 수동 저장한다. 미완성 입력을 보존하고, 저장 직전 최신 값을 읽으며, 버전·길이·중복/참조 ID·단위 검증과 저장 공간 오류를 처리한다. 손상된 저장본을 자동 삭제하거나 조용히 덮어쓰지 않는다. 현재 입력과 저장본의 중첩 배열을 분리한다.
+- 가격 비교 복원은 진행 중인 링크 요청을 취소하고 사진 판독기를 복원 버전으로 remount해 오래된 응답이 덮어쓰지 못하게 한다. 저장한 가격은 자동 갱신되지 않는다. 기존 짐의 현재 상태·여행 저장 키를 새 공통 키로 이전하지 않는다.
+- 안내문은 `notice-presets.ts`의 12종과 편집 가능 문구, 라벨은 일반 mm 크기 3종이다. 날짜·연락처를 추정하거나 특정 시판 라벨지 호환을 주장하지 않는다. 저장/공유 데이터는 서버·URL·통계로 보내지 않고 기기 간 동기화/영구 보관을 약속하지 않는다. 기존 광고 단위/배치도 유지한다.
+- 검증은 `node --experimental-strip-types --test apps/home/tests/quick-tools.mjs apps/home/tests/saved-work-and-images.mjs`, production build, 320~360px UI, 저장/새로고침/복원, 실제 PNG 치수·ZIP 엔트리/CRC와 전체 결과 보존으로 한다. OS 공유창의 실제 타인 전송을 테스트 완료로 꾸미지 않는다.

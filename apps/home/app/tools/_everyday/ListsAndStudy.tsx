@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import PhotoReader from "./PhotoReader";
 import { CollectionView } from "../_components/Workspace";
+import ResultImage from "../_components/ResultImage";
 import { tableFromWords } from "@/lib/everyday/ocr";
 import { detectDelimiter, parseTable } from "@/lib/everyday/csv";
 import {
@@ -464,6 +465,14 @@ export function PackingChecklist() {
       </form>
       <div className="ev-actions">
         <CopyButton text={exportText} label="전체 체크리스트 복사" />
+        <ResultImage label="전체 짐 목록 이미지 저장·공유" filename="packing-checklist" sheet={{
+          title: tripName || "여행 짐 체크리스트",
+          subtitle: `${settings.destination === "domestic" ? "국내" : "해외"} ${settings.days}일 · 준비 ${completed}/${items.length}개`,
+          sections: groups.map(group => ({ heading: group, rows: items.filter(item => item.group === group).map(item => ({
+            text: `${checked.includes(item.id) ? "☑" : "☐"} ${item.label}`,
+            detail: item.owner === "공용" ? `공용 · 담당: ${assignees[item.id] || "미정"}` : item.owner || "나",
+          })) })),
+        }} />
         <button
           type="button"
           className="tk-btn ghost"

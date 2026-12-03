@@ -6,7 +6,6 @@ import {
   productUnits,
   quantityFromTitle,
   unitPrice,
-  type ProductUnit,
 } from "@/lib/everyday/calculations";
 import {
   supportedProductLink,
@@ -21,20 +20,9 @@ import {
   TextInput,
 } from "./shared";
 import PhotoReader from "./PhotoReader";
-type Product = {
-  id: string;
-  url: string;
-  name: string;
-  price: string;
-  amount: string;
-  unit: ProductUnit;
-  count: string;
-  shipping: string;
-  source: string;
-  store: string;
-  promo: string;
-  photo: string;
-};
+import SavedWork from "../_components/SavedWork";
+import { isPriceDraft, type ProductDraft } from "@/lib/everyday/saved-work";
+type Product = ProductDraft;
 const empty = (id: string): Product => ({
   id,
   url: "",
@@ -56,6 +44,7 @@ export default function UnitPriceTool() {
     [pending, setPending] = useState<Record<string, boolean>>({});
   const requests = useRef<Record<string, AbortController>>({});
   const versions = useRef<Record<string, number>>({});
+  const [restoreVersion, setRestoreVersion] = useState(0);
   useEffect(
     () => () => Object.values(requests.current).forEach((c) => c.abort()),
     [],
@@ -159,6 +148,11 @@ export default function UnitPriceTool() {
     .join("\n");
   return (
     <section className="tk-panel ev-stack">
+      <SavedWork tool="unit-price" label="상품 비교" value={{ products, shipping }} validate={isPriceDraft} onLoad={v => {
+        Object.values(requests.current).forEach(c => c.abort()); requests.current = {};
+        versions.current = {}; setPending({}); setMessages({}); setProducts(v.products); setShipping(v.shipping); setRestoreVersion(n => n + 1);
+      }} />
+      <p className="tk-note">저장한 가격은 저장 당시 값입니다. 구매 전 현재 가격과 옵션을 확인하세요.</p>
       <div className="ev-actions">
         <button
           className="tk-btn"
@@ -249,7 +243,7 @@ export default function UnitPriceTool() {
       </div>
       <div className="ev-grid">
         {products.map((p, i) => (
-          <details className="tk-disclosure tk-product-card" open={i<2} key={p.id}>
+          <details className="tk-disclosure tk-product-card" open={i<2} key={`${p.id}:${restoreVersion}`}>
             <summary><span>상품 {i + 1} · {p.name || "상품 정보 입력"}</span><small>{results[i] ? formatNumber(results[i]!.amount)+"원 / "+results[i]!.label : "가격·용량을 입력하세요"}</small></summary>
             <div className="ev-stack">
             <div className="ev-actions">
@@ -272,6 +266,7 @@ export default function UnitPriceTool() {
             <TextInput
               label="상품 링크 (선택)"
               type="url"
+              maxLength={2_000}
               value={p.url}
               onChange={(url) => changeUrl(p, url)}
             />

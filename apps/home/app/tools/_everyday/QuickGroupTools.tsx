@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { CollectionView } from "../_components/Workspace";
+import ResultImage from "../_components/ResultImage";
+import SavedWork from "../_components/SavedWork";
+import { isBillDraft } from "@/lib/everyday/saved-work";
 import {
   makeTeams,
   parseEntries,
@@ -231,6 +234,11 @@ export function RandomPicker() {
 
           <div className="ev-actions">
             <CopyButton text={labels} label="결과 복사" />
+            <ResultImage filename="random-result" sheet={{
+              title: mode === "teams" ? "팀 나누기 결과" : mode === "order" ? "발표 순서" : "추첨 결과",
+              subtitle: `전체 ${groups.reduce((n, g) => n + g.length, 0)}개${mode === "teams" ? ` · ${groups.length}팀` : ""}`,
+              sections: groups.map((g, i) => ({ heading: mode === "teams" ? `${i + 1}팀 · ${g.length}명` : undefined, rows: g.map((text, n) => ({ text: `${n + 1}. ${text}` })) })),
+            }} />
             <button
               className="tk-btn ghost"
               type="button"
@@ -364,6 +372,9 @@ export function SplitBill() {
   }
   return (
     <div className="tk-panel quick-panel">
+      <SavedWork tool="split-bill" label="모임 정산" value={{ people, expenses }} validate={isBillDraft} onLoad={v => {
+        setPeople(v.people); setExpenses(v.expenses); setResult(null); setError(""); setExpandedExpense(v.expenses[0].id);
+      }} />
       <section>
         <h2>함께 나눌 사람</h2>
         <div className="quick-people">
@@ -623,6 +634,13 @@ export function SplitBill() {
           )}
           <div className="ev-actions">
             <CopyButton text={report} label="결과 복사" />
+            <ResultImage filename="split-bill" sheet={{
+              title: "더치페이 정산표", subtitle: `총 지출 ${money(result.total)} · ${people.length}명`,
+              sections: [
+                { heading: "각자 부담할 금액", rows: result.rows.map(p => ({ text: `${p.name} · ${money(p.share)}`, detail: `이미 결제한 금액 ${money(p.paid)}` })) },
+                { heading: "송금 안내", rows: result.transfers.length ? result.transfers.map(t => ({ text: `${name(t.from)} → ${name(t.to)}`, detail: money(t.amount) })) : [{ text: "추가로 주고받을 금액이 없습니다." }] },
+              ],
+            }} />
             <button
               className="tk-btn ghost"
               type="button"

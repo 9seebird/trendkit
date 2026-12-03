@@ -383,3 +383,27 @@ html:has(.tk-editor-dialog[open]) { overflow: hidden; }
 .tk-workspace span.tk-warn { padding: 0; border: 0; background: none; font-size: inherit; }
 .tk-time-options { max-height: 480px; overflow: auto; overscroll-behavior: contain; padding: 3px; }
 .tk-time-options .ev-slot-grid { padding: 0 14px 14px; }
+
+.tk-saved-work > summary { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.tk-saved-work > summary span { font-size: 12px; font-weight: 500; color: #64748b; padding: 2px 8px; border-radius: 20px; background: #eff6ff; }
+.tk-saved-body { display: grid; gap: 14px; padding: 0 16px 16px; min-width: 0; }
+.tk-saved-body :is(input,select) { max-width: 100%; min-width: 0; }
+.tk-image-dialog { margin: auto; padding: 0; border: 1px solid #dbe3f0; border-radius: 20px; background: #fff; color: #0f172a; width: min(780px,calc(100vw - 32px)); max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); box-shadow: 0 24px 80px #0f172a30; }
+.tk-image-dialog[open] { display: flex; flex-direction: column; }
+.tk-image-dialog::backdrop { background: #0f172a80; backdrop-filter: blur(3px); }
+.tk-image-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 20px 24px; border-bottom: 1px solid #e2e8f0; flex: none; }
+.tk-image-head h2 { font-size: 20px; margin: 0 0 5px; }
+.tk-image-head .tk-btn { flex: none; }
+.tk-image-preview { min-height: 100px; overflow: auto; overscroll-behavior: contain; background: #f1f5f9; padding: 20px; display: grid; justify-items: center; }
+.tk-image-preview img { display: block; width: 100%; max-width: 480px; height: auto; border: 1px solid #e2e8f0; border-radius: 6px; box-shadow: 0 4px 16px #0f172a0a; }
+.tk-image-foot { padding: 16px 24px; display: grid; gap: 10px; flex: none; overflow: auto; max-height: 40dvh; }
+.tk-image-foot .ev-actions { margin: 0; }
+.tk-image-foot .tk-note:empty { display: none; }
+@media(max-width:600px) {
+  .tk-image-dialog { width: calc(100vw - 16px); max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); border-radius: 15px; }
+  .tk-image-head { padding: 14px; }
+  .tk-image-head h2 { font-size: 17px; }
+  .tk-image-preview { padding: 10px; }
+  .tk-image-foot { padding: 14px; }
+}
+@media print { .tk-saved-work,.tk-image-dialog { display: none !important; } }
