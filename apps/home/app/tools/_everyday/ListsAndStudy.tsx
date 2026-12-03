@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import PhotoReader from "./PhotoReader";
+import { CollectionView } from "../_components/Workspace";
 import { tableFromWords } from "@/lib/everyday/ocr";
 import { detectDelimiter, parseTable } from "@/lib/everyday/csv";
 import {
@@ -124,6 +125,10 @@ export function PackingChecklist() {
     {},
   );
   const [message, setMessage] = useState("");
+  const [reveal, setReveal] = useState<{ index: number }>();
+  const [personFilter, setPersonFilter] = useState("all"),
+    [groupFilter, setGroupFilter] = useState("all"),
+    [statusFilter, setStatusFilter] = useState("all");
   const shared = new Set([
     "keys",
     "reservations",
@@ -166,156 +171,255 @@ export function PackingChecklist() {
           .join("\n"),
     )
     .join("\n\n");
+  const categories = [
+    ...new Set(items.map((item) => item.group.split(" · ").at(-1)!)),
+  ];
+  const visibleItems = [
+    ...items.filter((item) => item.group === "직접 추가").reverse(),
+    ...items.filter((item) => item.group !== "직접 추가"),
+  ].filter(
+    (item) =>
+      (personFilter === "all" || item.owner === personFilter) &&
+      (groupFilter === "all" ||
+        item.group.split(" · ").at(-1) === groupFilter) &&
+      (statusFilter === "all" ||
+        checked.includes(item.id) === (statusFilter === "done")),
+  );
+  function removeItem(item: BagItem) {
+    if (item.group === "직접 추가") {
+      setCustom((previous) => previous.filter((row) => row.id !== item.id));
+      setChecked((previous) => previous.filter((id) => id !== item.id));
+    } else setRemoved((previous) => [...previous, item.id]);
+  }
   return (
     <section className="tk-panel ev-stack">
-      <div className="ev-box ev-stack">
-        <div className="ev-grid">
+      <div className="ev-stack">
+        <div className="tk-list-summary">
+          <div>
+            <p className="tk-note">{tripName || "이번 여행"}</p>
+            <strong aria-live="polite">
+              {completed} / {items.length}개 챙겼어요
+            </strong>
+          </div>
+          <span className="tk-collection-count">
+            {Math.round((completed / Math.max(1, items.length)) * 100)}% 완료
+          </span>
+        </div>
+        <progress
+          max={Math.max(items.length, 1)}
+          value={completed}
+          aria-label="짐 준비 진행률"
+        />
+      </div>
+      <details className="tk-disclosure">
+        <summary>
+          여행 설정 · {settings.destination === "domestic" ? "국내" : "해외"}{" "}
+          {settings.days}일 · {members.length}명
+        </summary>
+        <div className="ev-stack">
           <TextInput
-            label="여행 이름"
-            value={tripName}
-            onChange={setTripName}
-            maxLength={80}
-          />
-          <Select
-            label="저장한 여행 불러오기"
-            value={currentTrip}
-            options={[
-              { value: "", label: "현재 목록" },
-              ...trips.map((t) => ({ value: t.id, label: t.name })),
-            ]}
-            onChange={(id) => {
-              const t = trips.find((t) => t.id === id);
-              if (!t) return;
-              setCurrentTrip(id);
-              setTripName(t.name);
-              setSettings(t.settings);
-              setChecked(t.checked);
-              setRemoved(t.removed);
-              setCustom(t.custom);
-              setMembersText(t.members);
-              setAssignees(t.assignees);
-              setMessage("저장한 여행을 불러왔어요. 변경 후 다시 저장하세요.");
+            label="함께 가는 사람 (쉼표로 구분, 최대 12명)"
+            value={membersText}
+            onChange={(value) => {
+              setMembersText(value);
+              setPersonFilter("all");
             }}
+            maxLength={300}
           />
-        </div>
-        <div className="ev-actions">
-          <button
-            className="tk-btn ghost"
-            disabled={!tripName.trim() || (!currentTrip && trips.length >= 30)}
-            onClick={() => {
-              const id = currentTrip || crypto.randomUUID();
-              const trip = {
-                id,
-                name: tripName.trim(),
-                settings,
-                checked,
-                removed,
-                custom,
-                members: membersText,
-                assignees,
-              };
-              setTrips((old) => [...old.filter((t) => t.id !== id), trip]);
-              setCurrentTrip(id);
-              setMessage("여행을 저장했어요.");
-            }}
-          >
-            현재 여행 저장
-          </button>
-          <button
-            className="tk-btn ghost"
-            onClick={() => {
-              setCurrentTrip("");
-              setTripName("");
-              setChecked([]);
-              setRemoved([]);
-              setCustom([]);
-              setAssignees({});
-              setMessage("새 여행 목록을 준비했어요.");
-            }}
-          >
-            새 여행
-          </button>
-          {currentTrip && (
-            <button
-              className="tk-btn ghost"
-              onClick={() => {
-                setTrips((old) => old.filter((t) => t.id !== currentTrip));
-                setCurrentTrip("");
-                setMessage("저장한 여행을 지웠어요. 현재 목록은 유지됩니다.");
-              }}
-            >
-              저장한 여행 삭제
-            </button>
-          )}
-        </div>
-        <p role="status">{message}</p>
-      </div>
-      <TextInput
-        label="함께 가는 사람 (쉼표로 구분, 최대 12명)"
-        value={membersText}
-        onChange={setMembersText}
-        maxLength={300}
-      />
-      <p className="tk-note">
-        개인 짐은 사람별로 만들고, 공용 짐에는 담당자를 지정합니다. 여행을
-        바꾸기 전에 현재 여행을 저장하세요.
-      </p>
-      <div className="tk-row">
-        <Select
-          label="여행 범위"
-          value={settings.destination}
-          options={[
-            { value: "domestic", label: "국내" },
-            { value: "overseas", label: "해외" },
-          ]}
-          onChange={(destination) => setSettings({ ...settings, destination })}
-        />
-        <label className="tk-field">
-          <span>며칠 여행</span>
-          <input
-            className="tk-input"
-            type="number"
-            min="1"
-            max="60"
-            value={settings.days}
-            onChange={(event) =>
-              setSettings({ ...settings, days: event.target.value })
-            }
-          />
-        </label>
-        <Select
-          label="여행지 기후"
-          value={settings.climate}
-          options={[
-            { value: "mild", label: "온화함" },
-            { value: "warm", label: "더움" },
-            { value: "cold", label: "추움" },
-          ]}
-          onChange={(climate) => setSettings({ ...settings, climate })}
-        />
-      </div>
-      <div className="ev-actions">
-        {(
-          [
-            { key: "wash", label: "빨래 가능" },
-            { key: "swim", label: "물놀이" },
-            { key: "outdoors", label: "야외 활동" },
-          ] as const
-        ).map(({ key, label }) => (
-          <label className="ev-check" key={key}>
-            <input
-              type="checkbox"
-              checked={settings[key]}
-              onChange={(event) =>
-                setSettings({ ...settings, [key]: event.target.checked })
+          <div className="tk-row">
+            <Select
+              label="여행 범위"
+              value={settings.destination}
+              options={[
+                { value: "domestic", label: "국내" },
+                { value: "overseas", label: "해외" },
+              ]}
+              onChange={(destination) =>
+                setSettings({ ...settings, destination })
               }
             />
-            {label}
-          </label>
-        ))}
+            <label className="tk-field">
+              <span>며칠 여행</span>
+              <input
+                className="tk-input"
+                type="number"
+                min="1"
+                max="60"
+                value={settings.days}
+                onChange={(e) =>
+                  setSettings({ ...settings, days: e.target.value })
+                }
+              />
+            </label>
+            <Select
+              label="여행지 기후"
+              value={settings.climate}
+              options={[
+                { value: "mild", label: "온화함" },
+                { value: "warm", label: "더움" },
+                { value: "cold", label: "추움" },
+              ]}
+              onChange={(climate) => setSettings({ ...settings, climate })}
+            />
+          </div>
+          <div className="quick-options">
+            {(
+              [
+                { key: "wash", label: "빨래 가능" },
+                { key: "swim", label: "물놀이" },
+                { key: "outdoors", label: "야외 활동" },
+              ] as const
+            ).map(({ key, label }) => (
+              <label className="ev-check" key={key}>
+                <input
+                  type="checkbox"
+                  checked={settings[key]}
+                  onChange={(e) =>
+                    setSettings({ ...settings, [key]: e.target.checked })
+                  }
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          <p className="tk-note">
+            개인 짐은 사람별로, 공용 짐은 한 번만 만듭니다. 여행을 바꾸기 전에
+            현재 여행을 저장하세요.
+          </p>
+        </div>
+      </details>
+      <div className="tk-filter-row">
+        <Select
+          label="누구의 짐 보기"
+          value={personFilter}
+          onChange={setPersonFilter}
+          options={[
+            { value: "all", label: "모든 사람" },
+            { value: "공용", label: "공용" },
+            ...members.map((value) => ({ value, label: value })),
+          ]}
+        />
+        <Select
+          label="짐 분류"
+          value={groupFilter}
+          onChange={setGroupFilter}
+          options={[
+            { value: "all", label: "모든 분류" },
+            ...categories.map((value) => ({ value, label: value })),
+          ]}
+        />
+        <Select
+          label="준비 상태"
+          value={statusFilter}
+          onChange={setStatusFilter}
+          options={[
+            { value: "all", label: "모두 보기" },
+            { value: "todo", label: "아직 안 챙긴 짐" },
+            { value: "done", label: "챙긴 짐" },
+          ]}
+        />
+      </div>
+      <div className="ev-print ev-stack">
+        <div className="ev-print-hide">
+          <CollectionView
+            items={visibleItems}
+            label="짐 목록"
+            reveal={reveal}
+            getText={(item) => [item.label, item.group, item.owner].join(" ")}
+            empty="조건에 맞는 짐이 없어요. 분류나 준비 상태를 바꿔보세요."
+          >
+            {(pageItems) => (
+              <ul className="packing-items">
+                {pageItems.map((item) => (
+                  <li
+                    className={
+                      "packing-item" +
+                      (checked.includes(item.id) ? " done" : "")
+                    }
+                    key={item.id}
+                  >
+                    <label className="ev-check">
+                      <input
+                        type="checkbox"
+                        checked={checked.includes(item.id)}
+                        onChange={() =>
+                          setChecked((previous) =>
+                            previous.includes(item.id)
+                              ? previous.filter((id) => id !== item.id)
+                              : [...previous, item.id],
+                          )
+                        }
+                      />
+                      <span>
+                        <span className="packing-item-name">{item.label}</span>
+                        <small>{item.group.split(" · ").at(-1)}</small>
+                      </span>
+                    </label>
+                    {item.owner === "공용" ? (
+                      <select
+                        className="tk-select"
+                        aria-label={item.label + " 담당자"}
+                        value={assignees[item.id] || ""}
+                        onChange={(e) =>
+                          setAssignees((old) => ({
+                            ...old,
+                            [item.id]: e.target.value,
+                          }))
+                        }
+                      >
+                        <option value="">담당 미정</option>
+                        {members.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span className="packing-item-owner">
+                        {item.owner || "나"}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      className="tk-icon-button"
+                      aria-label={item.label + " 빼기"}
+                      title="목록에서 빼기"
+                      onClick={() => removeItem(item)}
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CollectionView>
+        </div>
+        <div className="tk-print-only">
+          <h2>
+            {tripName || "여행 짐 체크리스트"} · {completed}/{items.length}개
+            준비
+          </h2>
+          {groups.map((group) => (
+            <section className="ev-box" key={group}>
+              <h3>{group}</h3>
+              <ul className="ev-list">
+                {items
+                  .filter((item) => item.group === group)
+                  .map((item) => (
+                    <li key={item.id}>
+                      {checked.includes(item.id) ? "☑" : "☐"} {item.label} ·{" "}
+                      {item.owner === "공용"
+                        ? "담당: " + (assignees[item.id] || "미정")
+                        : item.owner}
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </div>
       <form
-        className="ev-inline-add"
+        className="packing-add"
         onSubmit={(event) => {
           event.preventDefault();
           if (!name.trim() || custom.length >= 100) return;
@@ -328,7 +432,11 @@ export function PackingChecklist() {
               owner,
             },
           ]);
+          setReveal({ index: 0 });
           setName("");
+          setPersonFilter("all");
+          setGroupFilter("all");
+          setStatusFilter("all");
         }}
       >
         <Select
@@ -345,6 +453,7 @@ export function PackingChecklist() {
           value={name}
           onChange={setName}
           maxLength={80}
+          placeholder="예: 보조 배터리"
         />
         <button
           className="tk-btn"
@@ -353,99 +462,19 @@ export function PackingChecklist() {
           추가
         </button>
       </form>
-      <div className="ev-print ev-stack">
-        <h2 aria-live="polite">
-          {completed} / {items.length}개 챙겼어요
-        </h2>
-        <progress
-          max={Math.max(items.length, 1)}
-          value={completed}
-          aria-label="짐 준비 진행률"
-        />
-        <div className="ev-grid">
-          {groups.map((group) => (
-            <div key={group} className="ev-box ev-stack">
-              <h3>{group}</h3>
-              <ul className="ev-list">
-                {items
-                  .filter((item) => item.group === group)
-                  .map((item) => (
-                    <li key={item.id} className="ev-inline-add">
-                      <label className="ev-check">
-                        <input
-                          type="checkbox"
-                          checked={checked.includes(item.id)}
-                          onChange={() =>
-                            setChecked((previous) =>
-                              previous.includes(item.id)
-                                ? previous.filter((id) => id !== item.id)
-                                : [...previous, item.id],
-                            )
-                          }
-                        />
-                        <span>{item.label}</span>
-                      </label>
-                      {item.owner === "공용" && (
-                        <select
-                          className="tk-select"
-                          aria-label={item.label + " 담당자"}
-                          value={assignees[item.id] || ""}
-                          onChange={(e) =>
-                            setAssignees((old) => ({
-                              ...old,
-                              [item.id]: e.target.value,
-                            }))
-                          }
-                        >
-                          <option value="">담당 미정</option>
-                          {members.map((m) => (
-                            <option key={m} value={m}>
-                              {m}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                      {item.group === "직접 추가" && (
-                        <small>{item.owner || "나"}</small>
-                      )}
-                      <button
-                        className="ev-print-hide tk-btn ghost"
-                        type="button"
-                        aria-label={item.label + " 빼기"}
-                        onClick={() => {
-                          if (item.group === "직접 추가") {
-                            setCustom((previous) =>
-                              previous.filter((row) => row.id !== item.id),
-                            );
-                            setChecked((previous) =>
-                              previous.filter((id) => id !== item.id),
-                            );
-                          } else
-                            setRemoved((previous) => [...previous, item.id]);
-                        }}
-                      >
-                        ×
-                      </button>
-                    </li>
-                  ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
       <div className="ev-actions">
-        <CopyButton text={exportText} label="체크리스트 복사" />
+        <CopyButton text={exportText} label="전체 체크리스트 복사" />
         <button
-          className="tk-btn ghost"
           type="button"
+          className="tk-btn ghost"
           onClick={() => window.print()}
         >
-          인쇄
+          전체 인쇄
         </button>
         {!!removed.length && (
           <button
-            className="tk-btn ghost"
             type="button"
+            className="tk-btn ghost"
             onClick={() => setRemoved([])}
           >
             뺀 추천 항목 복구
@@ -453,14 +482,120 @@ export function PackingChecklist() {
         )}
         {!!checked.length && (
           <button
-            className="tk-btn ghost"
             type="button"
+            className="tk-btn ghost"
             onClick={() => setChecked([])}
           >
-            체크 해제
+            모든 체크 해제
           </button>
         )}
       </div>
+      <details className="tk-disclosure">
+        <summary>여행 저장·불러오기 · 저장한 여행 {trips.length}개</summary>
+        <div className="ev-stack">
+          <div className="ev-grid">
+            <TextInput
+              label="여행 이름"
+              value={tripName}
+              onChange={setTripName}
+              maxLength={80}
+              placeholder="예: 겨울 제주 여행"
+            />
+            <Select
+              label="저장한 여행 불러오기"
+              value={currentTrip}
+              options={[
+                { value: "", label: "현재 목록" },
+                ...trips.map((t) => ({ value: t.id, label: t.name })),
+              ]}
+              onChange={(id) => {
+                const t = trips.find((t) => t.id === id);
+                if (!t) return;
+                setCurrentTrip(id);
+                setTripName(t.name);
+                setSettings(t.settings);
+                setChecked(t.checked);
+                setRemoved(t.removed);
+                setCustom(t.custom);
+                setMembersText(t.members);
+                setAssignees(t.assignees);
+                setPersonFilter("all");
+                setGroupFilter("all");
+                setStatusFilter("all");
+                setMessage(
+                  "저장한 여행을 불러왔어요. 변경 후 다시 저장하세요.",
+                );
+              }}
+            />
+          </div>
+          <div className="ev-actions">
+            <button
+              type="button"
+              className="tk-btn"
+              disabled={
+                !tripName.trim() || (!currentTrip && trips.length >= 30)
+              }
+              onClick={() => {
+                const id = currentTrip || crypto.randomUUID();
+                setTrips((old) => [
+                  ...old.filter((t) => t.id !== id),
+                  {
+                    id,
+                    name: tripName.trim(),
+                    settings,
+                    checked,
+                    removed,
+                    custom,
+                    members: membersText,
+                    assignees,
+                  },
+                ]);
+                setCurrentTrip(id);
+                setMessage("여행을 저장했어요.");
+              }}
+            >
+              현재 여행 저장
+            </button>
+            <button
+              type="button"
+              className="tk-btn ghost"
+              onClick={() => {
+                setCurrentTrip("");
+                setTripName("");
+                setChecked([]);
+                setRemoved([]);
+                setCustom([]);
+                setAssignees({});
+                setPersonFilter("all");
+                setGroupFilter("all");
+                setStatusFilter("all");
+                setReveal({ index: 0 });
+                setMessage("새 여행 목록을 준비했어요.");
+              }}
+            >
+              새 여행
+            </button>
+            {currentTrip && (
+              <button
+                type="button"
+                className="tk-btn ghost"
+                onClick={() => {
+                  setTrips((old) => old.filter((t) => t.id !== currentTrip));
+                  setCurrentTrip("");
+                  setMessage("저장한 여행을 지웠어요. 현재 목록은 유지됩니다.");
+                }}
+              >
+                저장한 여행 삭제
+              </button>
+            )}
+          </div>
+        </div>
+      </details>
+      {message && (
+        <p className="tk-note" role="status">
+          {message}
+        </p>
+      )}
     </section>
   );
 }
@@ -731,7 +866,11 @@ export function Flashcards() {
       {!!planned.length && (
         <details>
           <summary>다음 복습 날짜 보기</summary>
-          <ul>
+          <ul
+            className="tk-scroll-list"
+            tabIndex={0}
+            aria-label="다음 복습 날짜 목록"
+          >
             {planned.map((c) => (
               <li key={c.key}>
                 {c.front} ·{" "}

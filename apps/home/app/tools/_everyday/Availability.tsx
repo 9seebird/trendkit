@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { CollectionView } from "../_components/Workspace";
 import { calendar, validDate } from "@/lib/everyday/exports";
 import { CopyButton, downloadFile, Select, TextInput } from "./shared";
 type Room = {
@@ -360,36 +361,50 @@ export default function Availability() {
                 선택 해제
               </button>
             </div>
-            {[...new Set(room.options.map((s) => s.slice(0, 10)))].map(
-              (day) => (
-                <div key={day}>
-                  <h3>{day}</h3>
-                  <div className="ev-slot-grid">
-                    {room.options
-                      .filter((s) => s.startsWith(day))
-                      .map((s) => (
-                        <button
-                          className={
-                            "ev-slot" + (common.includes(s) ? " all" : "")
-                          }
-                          key={s}
-                          disabled={room.closed}
-                          aria-pressed={selected.includes(s)}
-                          onClick={() =>
-                            setSelected((old) =>
-                              old.includes(s)
-                                ? old.filter((v) => v !== s)
-                                : [...old, s],
-                            )
-                          }
-                        >
-                          {s.slice(11)} · {counts(s)}/{room.votes.length}명
-                        </button>
-                      ))}
-                  </div>
-                </div>
-              ),
-            )}
+            <div
+              className="ev-stack tk-time-options"
+              role="region"
+              aria-label="날짜별 가능한 시간"
+              tabIndex={0}
+            >
+              {[...new Set(room.options.map((s) => s.slice(0, 10)))].map(
+                (day, dayIndex) => (
+                  <details
+                    className="tk-disclosure"
+                    key={day}
+                    open={dayIndex === 0}
+                  >
+                    <summary>
+                      {day} · 선택{" "}
+                      {selected.filter((s) => s.startsWith(day)).length}개
+                    </summary>
+                    <div className="ev-slot-grid">
+                      {room.options
+                        .filter((s) => s.startsWith(day))
+                        .map((s) => (
+                          <button
+                            className={
+                              "ev-slot" + (common.includes(s) ? " all" : "")
+                            }
+                            key={s}
+                            disabled={room.closed}
+                            aria-pressed={selected.includes(s)}
+                            onClick={() =>
+                              setSelected((old) =>
+                                old.includes(s)
+                                  ? old.filter((v) => v !== s)
+                                  : [...old, s],
+                              )
+                            }
+                          >
+                            {s.slice(11)} · {counts(s)}/{room.votes.length}명
+                          </button>
+                        ))}
+                    </div>
+                  </details>
+                ),
+              )}
+            </div>
             <div className="ev-actions">
               <button
                 className="tk-btn"
@@ -413,7 +428,7 @@ export default function Availability() {
           </div>
           <div className="ev-box">
             <h3>모두 가능한 시간 {common.length}개</h3>
-            <p>
+            <p className="tk-scroll-list">
               {common.length
                 ? common.map(label).join(" · ")
                 : room.votes.length
@@ -427,19 +442,37 @@ export default function Availability() {
               </p>
             )}
           </div>
-          <details>
+          <details className="tk-disclosure">
             <summary>참여자별 응답 보기</summary>
-            <ul>
-              {room.votes.map((v, i) => (
-                <li key={i}>
-                  {v.name}
-                  {v.mine ? " (나)" : ""} ·{" "}
-                  {v.slots.length
-                    ? v.slots.slice().sort().map(label).join(", ")
-                    : "가능한 시간 없음"}
-                </li>
-              ))}
-            </ul>
+            <div className="ev-stack">
+              <CollectionView
+                items={room.votes}
+                label="참여자 응답"
+                pageSize={8}
+                getText={(vote) => vote.name}
+              >
+                {(votes) => (
+                  <ul className="ev-list">
+                    {votes.map((v, i) => (
+                      <li key={i}>
+                        <details className="tk-disclosure">
+                          <summary>
+                            {v.name}
+                            {v.mine ? " (나)" : ""} · 가능한 시간{" "}
+                            {v.slots.length}개
+                          </summary>
+                          <p className="tk-scroll-list">
+                            {v.slots.length
+                              ? v.slots.slice().sort().map(label).join(", ")
+                              : "가능한 시간 없음"}
+                          </p>
+                        </details>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CollectionView>
+            </div>
           </details>
           {room.manager && (
             <div className="ev-box ev-stack">

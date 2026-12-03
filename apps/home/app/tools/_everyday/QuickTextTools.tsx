@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TextEditor } from "../_components/Workspace";
 import { cleanText, compareText, type CleanupOptions, type DiffMode } from "@/lib/everyday/quick-tools";
 import { sendToTool, takeToolHandoff } from "@/lib/tool-handoff";
 import { trackTool } from "@/lib/tool-activity";
@@ -52,7 +53,7 @@ export function TextCleaner() {
       <button className="tk-btn ghost" type="button" disabled={!text} onClick={() => { setText(""); setResult(null); }}>원문 지우기</button></div>
     {error && <p role="alert" className="tk-warn">{error}</p>}
     {result !== null && <section className="quick-result" aria-live="polite"><h2>정리 결과</h2><p className="tk-note">원문 {Array.from(text).length.toLocaleString()}자 · 결과 {Array.from(result).length.toLocaleString()}자</p>
-      <textarea className="tk-textarea" aria-label="정리된 글" readOnly value={result} />
+      <TextEditor label="정리된 글" readOnly value={result} />
       <div className="ev-actions"><CopyButton text={result} label="정리된 글 복사" /><button className="tk-btn ghost" type="button" onClick={() => downloadFile(result, "cleaned-text.txt", "text/plain;charset=utf-8")}>TXT 저장</button>
         <button className="tk-btn ghost" type="button" onClick={() => void send("character-count")}>글자 수 세기로 보내기</button><button className="tk-btn ghost" type="button" onClick={() => void send("text-diff")}>차이 비교로 보내기</button></div>
     </section>}

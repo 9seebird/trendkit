@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { takeToolHandoff } from "@/lib/tool-handoff";
+import { TextEditor } from "../_components/Workspace";
 
 // 한글 1자 = UTF-8 3바이트, EUC-KR(완성형) 2바이트. 문자·우편 등 옛 시스템은 EUC-KR 기준이 많다.
 function bytesUtf8(s: string) { return new TextEncoder().encode(s).length; }
@@ -36,13 +37,7 @@ export default function Counter() {
 
   return (
     <div className="tk-panel">
-      <textarea
-        className="tk-textarea"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="여기에 글을 붙여 넣거나 입력하세요. 자기소개서·리포트·블로그 글 모두 됩니다."
-        aria-label="글자 수를 셀 글"
-      />
+      <TextEditor label="글자 수를 셀 글" value={text} onChange={setText} placeholder="여기에 글을 붙여 넣거나 입력하세요. 자기소개서·리포트·블로그 글 모두 됩니다." />
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginTop: 14 }}>
         <span className="tk-label">목표 글자 수</span>
         <div className="tk-seg">

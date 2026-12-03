@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LIBS, loadScript } from "@/lib/loadScript";
 import { takeToolHandoff } from "@/lib/tool-handoff";
 import { trackTool } from "@/lib/tool-activity";
+import { CollectionView } from "../_components/Workspace";
 
 type Fmt = "image/jpeg" | "image/png" | "image/webp";
 type Item = {
@@ -491,8 +492,7 @@ export default function Converter() {
         </p>
       )}
 
-      {items.length > 0 && (
-        <table className="tk-table">
+      {items.length > 0 && <CollectionView items={items} label="이미지 파일" getText={item=>item.name} pageSize={8}>{pageItems=><div className="ev-overflow" tabIndex={0} role="region" aria-label="이미지 변환 결과"><table className="tk-table">
           <thead>
             <tr>
               <th>파일</th>
@@ -502,7 +502,7 @@ export default function Converter() {
             </tr>
           </thead>
           <tbody>
-            {items.map((i) => (
+            {pageItems.map((i) => (
               <tr key={i.id}>
                 <td
                   style={{
@@ -529,6 +529,7 @@ export default function Converter() {
                       textOverflow: "ellipsis",
                       whiteSpace: "nowrap",
                       maxWidth: 240,
+                      overflowWrap: "anywhere",
                     }}
                   >
                     {i.outName || i.name}
@@ -567,8 +568,7 @@ export default function Converter() {
               </tr>
             ))}
           </tbody>
-        </table>
-      )}
+        </table></div>}</CollectionView>}
       <p className="tk-note">
         사진은 서버로 올라가지 않고 이 브라우저 안에서만 변환돼요. HEIC 변환은
         처음 한 번 변환 도구(약 1MB)를 내려받아요.

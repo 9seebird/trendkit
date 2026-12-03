@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { trackTool } from "@/lib/tool-activity";
+import { TextEditor } from "../_components/Workspace";
 
 const storagePrefix = "trendkit:everyday:";
 export function useLocal<T>(key: string, initial: T) {
@@ -43,8 +44,7 @@ export function NumberInput({ label, value, onChange, placeholder, integer, acce
 export function TextArea({ label, value, onChange, placeholder, maxLength = 32_000 }: {
   label: string; value: string; onChange: (value: string) => void; placeholder?: string; maxLength?: number;
 }) {
-  return <Field label={label}><textarea className="tk-textarea ev-textarea" value={value} placeholder={placeholder}
-    maxLength={maxLength} onChange={(event) => onChange(event.target.value)} /></Field>;
+  return <TextEditor label={label} value={value} placeholder={placeholder} maxLength={maxLength} onChange={onChange} />;
 }
 
 export function Choices<T extends string>({ label, value, options, onChange }: {
@@ -59,7 +59,7 @@ export function Choices<T extends string>({ label, value, options, onChange }: {
 export function Select<T extends string>({ label, value, options, onChange }: {
   label: string; value: T; options: readonly { value: T; label: string }[]; onChange: (value: T) => void;
 }) {
-  return <Field label={label}><select className="tk-select" value={value} onChange={(event) => onChange(event.target.value as T)}>
+  return <Field label={label}><select className="tk-select" aria-label={label} value={value} onChange={(event) => onChange(event.target.value as T)}>
     {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
   </select></Field>;
 }

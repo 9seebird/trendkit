@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { queueSecret, queueToken, type QueueOperation, type QueueRoom, type QueueStatus } from "@/lib/everyday/queue";
 import { loadQrCode, makeQrCode, qrSvg } from "@/lib/qr-code";
 import { CopyButton, downloadFile, Result, TextInput, useLocal } from "./shared";
+import { CollectionView } from "../_components/Workspace";
 
 export type QueueMode = "join" | "operator" | "board";
 const roomPath = (code: string, mode: QueueMode) => "/tools/queue-display/" + code + "/" + mode;
@@ -58,12 +59,12 @@ export function QueueCreate() {
         <Link className="tk-btn" href={roomPath(created.room.code, "operator")}>관리 화면 열기</Link></div>
     </div>}
     {rooms.length > 0 && <div className="ev-stack"><h2>이 브라우저에서 만든 대기실</h2>
-      <ul className="ev-list">{rooms.map((room) => <li className="ev-box ev-actions" key={room.code}>
+      <CollectionView items={rooms} label="내 대기실" pageSize={8} getText={room=>room.name}>{pageRooms=><ul className="ev-list">{pageRooms.map((room) => <li className="ev-box ev-actions" key={room.code}>
         <strong>{room.name}</strong>
         <Link href={roomPath(room.code, "operator")}>관리</Link>
         <Link href={roomPath(room.code, "join")}>손님 접수</Link>
         <Link href={roomPath(room.code, "board")}>번호판</Link>
-      </li>)}</ul></div>}
+      </li>)}</ul>}</CollectionView></div>}
   </section>;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { CollectionView } from "../_components/Workspace";
 import { encodeCsv, parseTable } from "@/lib/everyday/csv";
 import { calendar, posterFields, spreadsheet } from "@/lib/everyday/exports";
 import { tableFromWords } from "@/lib/everyday/ocr";
@@ -12,6 +13,7 @@ export function PhotoTable() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [numbers, setNumbers] = useState(true);
+  const [reveal, setReveal] = useState<{ index: number }>();
   const columns = Math.max(1, ...rows.map((r) => r.length));
   async function save() {
     setBusy(true);
@@ -38,6 +40,7 @@ export function PhotoTable() {
     }
     const next = result.rows.slice(0, 500).map((r) => r.slice(0, 100));
     setRows(next);
+    setReveal({ index: 0 });
     setMessage("편집 표에 반영했어요.");
   }
   return (
@@ -48,6 +51,7 @@ export function PhotoTable() {
         onRead={(r) => {
           const next = tableFromWords(r.words);
           setRows(next);
+          setReveal({ index: 0 });
           setText(encodeCsv(next, "\t"));
           setMessage("");
         }}
@@ -84,6 +88,7 @@ export function PhotoTable() {
               ["우유", "1", "2500"],
             ];
             setRows(r);
+            setReveal({ index: 0 });
             setText(encodeCsv(r, "\t"));
           }}
         >
@@ -95,52 +100,73 @@ export function PhotoTable() {
           <p>
             {rows.length}행 · {columns}열 · 셀을 눌러 수정하세요
           </p>
-          <div className="ev-overflow">
-            <table className="tk-table ev-table">
-              <tbody>
-                {rows.map((row, i) => (
-                  <tr key={i}>
-                    {Array.from({ length: columns }, (_, j) => (
-                      <td key={j}>
-                        <input
-                          className="ev-cell"
-                          aria-label={`${i + 1}행 ${j + 1}열`}
-                          value={row[j] || ""}
-                          onChange={(e) =>
-                            setRows((old) =>
-                              old.map((r, k) =>
-                                k === i
-                                  ? Array.from({ length: columns }, (_, c) =>
-                                      c === j ? e.target.value : r[c] || "",
-                                    )
-                                  : r,
-                              ),
-                            )
-                          }
-                        />
-                      </td>
+          <CollectionView
+            items={rows.map((row, i) => ({ row, i }))}
+            label="사진 표 행"
+            pageSize={20}
+            reveal={reveal}
+          >
+            {(pageRows) => (
+              <div
+                className="ev-overflow"
+                tabIndex={0}
+                role="region"
+                aria-label="사진에서 가져온 표"
+              >
+                <table className="tk-table ev-table">
+                  <tbody>
+                    {pageRows.map(({ row, i }) => (
+                      <tr key={i}>
+                        {Array.from({ length: columns }, (_, j) => (
+                          <td key={j}>
+                            <input
+                              className="ev-cell"
+                              aria-label={`${i + 1}행 ${j + 1}열`}
+                              value={row[j] || ""}
+                              onChange={(e) =>
+                                setRows((old) =>
+                                  old.map((r, k) =>
+                                    k === i
+                                      ? Array.from(
+                                          { length: columns },
+                                          (_, c) =>
+                                            c === j
+                                              ? e.target.value
+                                              : r[c] || "",
+                                        )
+                                      : r,
+                                  ),
+                                )
+                              }
+                            />
+                          </td>
+                        ))}
+                        <td>
+                          <button
+                            className="tk-btn ghost"
+                            aria-label={`${i + 1}행 삭제`}
+                            onClick={() =>
+                              setRows((r) => r.filter((_, k) => i !== k))
+                            }
+                          >
+                            ×
+                          </button>
+                        </td>
+                      </tr>
                     ))}
-                    <td>
-                      <button
-                        className="tk-btn ghost"
-                        aria-label={`${i + 1}행 삭제`}
-                        onClick={() =>
-                          setRows((r) => r.filter((_, k) => i !== k))
-                        }
-                      >
-                        ×
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </CollectionView>
           <div className="ev-actions">
             <button
               className="tk-btn ghost"
               disabled={rows.length >= 500}
-              onClick={() => setRows((r) => [...r, Array(columns).fill("")])}
+              onClick={() => {
+                setReveal({ index: rows.length });
+                setRows((r) => [...r, Array(columns).fill("")]);
+              }}
             >
               행 추가
             </button>

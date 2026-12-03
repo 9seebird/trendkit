@@ -63,7 +63,7 @@ export default function ToolPage({
         <p className="tk-lead">{lead}</p>
         <ToolActions toolKey={slug} />
 
-        {children}
+        <div className="tk-workspace">{children}</div>
 
         <div className="tk-tool-ad">
           <AdFitAd key={slug} label={`${tool.name} 하단 광고`} />

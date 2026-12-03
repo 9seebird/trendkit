@@ -249,7 +249,9 @@ export default function UnitPriceTool() {
       </div>
       <div className="ev-grid">
         {products.map((p, i) => (
-          <div className="ev-box ev-stack" key={p.id}>
+          <details className="tk-disclosure tk-product-card" open={i<2} key={p.id}>
+            <summary><span>상품 {i + 1} · {p.name || "상품 정보 입력"}</span><small>{results[i] ? formatNumber(results[i]!.amount)+"원 / "+results[i]!.label : "가격·용량을 입력하세요"}</small></summary>
+            <div className="ev-stack">
             <div className="ev-actions">
               <h2>상품 {i + 1}</h2>
               {products.length > 2 && (
@@ -403,7 +405,8 @@ export default function UnitPriceTool() {
                   : "가격·용량·수량 입력"
               }
             />
-          </div>
+            </div>
+          </details>
         ))}
       </div>
     </section>

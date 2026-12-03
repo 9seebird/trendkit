@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { CollectionView } from "../_components/Workspace";
 import { cleanUrl, formatNumber } from "@/lib/everyday/calculations";
 import { decodeTable, detectDelimiter, encodeCsv, parseTable, type Delimiter, type Encoding } from "@/lib/everyday/csv";
 import { CopyButton, downloadFile, FileDrop, Result, Select, TextArea, TextInput } from "./shared";
@@ -17,15 +18,15 @@ export function CleanLink() {
       <button type="button" className="tk-btn ghost" onClick={() => setText("https://example.com/item?id=123&utm_source=share&fbclid=example#details")}>예시 넣기</button>
       <CopyButton text={links.flatMap((link) => link.url ? [link.url] : []).join("\n")} label="정리한 링크 모두 복사" />
     </div>
-    {links.length > 0 && <ul className="ev-list" aria-label="정리한 링크">
-      {links.map((link, index) => <li className="ev-box ev-stack" key={index}>
+    {links.length > 0 && <CollectionView items={links} label="링크 결과" getText={link=>link.url || link.input}>{pageLinks=><ul className="ev-list" aria-label="정리한 링크">
+      {pageLinks.map((link, index) => <li className="ev-box ev-stack" key={link.input + index}>
         <code>{link.url || link.input}</code>
         {link.url ? <div className="ev-actions">
           <small className="ev-muted">{link.removed.length ? "제거됨 · " + link.removed.join(", ") : "제거할 추적값이 없어요"}</small>
           <CopyButton text={link.url} />
         </div> : <span className="tk-warn">http:// 또는 https://로 시작하는 주소를 입력하세요.</span>}
       </li>)}
-    </ul>}
+    </ul>}</CollectionView>}
     <p className="tk-note">한 번에 최대 100개를 정리합니다. 주소는 브라우저에서만 처리합니다.</p>
   </section>;
 }
@@ -133,6 +134,7 @@ export function CsvPreview() {
   const [filterColumn, setFilterColumn] = useState("all");
   const [dedupe, setDedupe] = useState(false);
   const [excluded, setExcluded] = useState<number[]>([]);
+  const [columnQuery, setColumnQuery] = useState("");
   const pageSize = 50;
   const width =
     table?.rows.reduce((max, row) => Math.max(max, row.length), 0) || 0;
@@ -296,12 +298,15 @@ export function CsvPreview() {
             내용이 완전히 같은 중복 행 제외
           </label>
           {selectable ? (
-            <details>
+            <details className="tk-disclosure">
               <summary>
                 저장할 열 선택 ({columns.length}/{width})
               </summary>
-              <div className="ev-actions">
-                {Array.from({ length: visibleWidth }, (_, i) => (
+              <div className="ev-stack" style={{padding:"0 14px 14px"}}>
+                <TextInput label="열 이름 검색" value={columnQuery} onChange={setColumnQuery} maxLength={100} />
+                <div className="ev-actions"><button type="button" className="tk-btn ghost" onClick={()=>setExcluded([])}>모든 열 선택</button><button type="button" className="tk-btn ghost" onClick={()=>setExcluded(Array.from({length:visibleWidth},(_,i)=>i))}>모든 열 해제</button></div>
+              <div className="tk-column-options" role="group" aria-label="저장할 열">
+                {Array.from({ length: visibleWidth }, (_, i) => i).filter(i=>!columnQuery || ((header ? table.rows[0]?.[i] : "") || String(i+1)+"열").toLowerCase().includes(columnQuery.toLowerCase())).map(i => (
                   <label className="ev-check" key={i}>
                     <input
                       type="checkbox"
@@ -317,6 +322,7 @@ export function CsvPreview() {
                     {(header ? table.rows[0]?.[i] : "") || String(i + 1) + "열"}
                   </label>
                 ))}
+              </div>
               </div>
             </details>
           ) : (
@@ -350,6 +356,7 @@ export function CsvPreview() {
           )}
           <div
             className="ev-overflow"
+            role="region"
             tabIndex={0}
             aria-label="CSV 미리보기 표"
           >

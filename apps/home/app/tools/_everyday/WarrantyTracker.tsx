@@ -1,4 +1,6 @@
 "use client";
+
+import { CollectionView } from "../_components/Workspace";
 import { useEffect, useState } from "react";
 import {
   addMonths,
@@ -325,8 +327,8 @@ export default function WarrantyTracker() {
         />
       </div>
       <p role="status">{message}</p>
-      <ul className="ev-list ev-stack">
-        {visible.map((i) => (
+      <CollectionView items={visible} label="보증 기록" pageSize={8}>{pageItems=><ul className="ev-list ev-stack">
+        {pageItems.map((i) => (
           <li className="ev-box ev-stack" key={i.id}>
             <h2>{i.name}</h2>
             <p>
@@ -340,7 +342,7 @@ export default function WarrantyTracker() {
                   ) + "일 남음"}
             </p>
             <p>{i.store}</p>
-            <p style={{ whiteSpace: "pre-wrap" }}>{i.memo}</p>
+            {i.memo && <details className="tk-disclosure"><summary>메모 보기</summary><p className="tk-scroll-list" style={{ whiteSpace: "pre-wrap", padding:14 }}>{i.memo}</p></details>}
             <div className="ev-actions">
               <button
                 className="tk-btn ghost"
@@ -393,8 +395,7 @@ export default function WarrantyTracker() {
             </div>
           </li>
         ))}
-      </ul>
-      {!visible.length && <p className="ev-muted">표시할 물건이 없어요.</p>}
+      </ul>}</CollectionView>
     </section>
   );
 }

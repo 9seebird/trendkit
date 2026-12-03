@@ -22,6 +22,7 @@ import {
 } from "./shared";
 
 import PhotoReader from "./PhotoReader";
+import { CollectionView } from "../_components/Workspace";
 
 export function RecipeServings() {
   const [source, setSource] = useLocal("recipe-input", recipeExample);
@@ -56,7 +57,7 @@ export function RecipeServings() {
               ? "분량 " + formatNumber(ratio, 3) + "배"
               : "두 인분을 입력하세요"}
           </h2>
-          <ul className="ev-list">
+          <ul className="ev-list tk-scroll-list" tabIndex={0} aria-label="변환된 재료 목록">
             {output.map((item, index) => (
               <li key={index}>{item}</li>
             ))}
@@ -108,12 +109,12 @@ function ShoppingList({ imported }: { imported: string }) {
     <TextArea label="재료 목록" value={text} onChange={setText} placeholder={"토마토 200g\n양파 1개\n토마토 0.3kg\n양파 2개"} />
     <div className="ev-actions"><button type="button" className="tk-btn ghost" onClick={() => setText("토마토 200g\n양파 1개\n토마토 0.3kg\n양파 2개")}>예시 넣기</button>
       <CopyButton text={items.filter((item) => !checked.includes(item)).join("\n")} label="남은 장보기 목록 복사" /></div>
-    {items.length > 0 && <ul className="ev-list">
-      {items.map((item) => <li key={item}><label className="ev-check">
+    {items.length > 0 && <CollectionView items={items} label="장보기 목록" getText={item=>item}>{pageItems=><ul className="ev-list">
+      {pageItems.map((item) => <li key={item}><label className="ev-check tk-check-item">
         <input type="checkbox" checked={checked.includes(item)} onChange={() => setChecked((previous) =>
           previous.includes(item) ? previous.filter((value) => value !== item) : [...previous, item])} /><span>{item}</span>
       </label></li>)}
-    </ul>}
+    </ul>}</CollectionView>}
   </div>;
 }
 
@@ -151,10 +152,10 @@ function Freezer() {
       <div className="ev-actions"><button className="tk-btn" disabled={!name.trim() || items.length >= 150}>냉동실에 추가</button>
         <CopyButton text={items.map((item) => [item.name, item.quantity, item.date].filter(Boolean).join(" · ")).join("\n")} label="냉동실 목록 복사" /></div>
     </form>
-    <ul className="ev-list">{[...items].sort((a, b) => a.date.localeCompare(b.date)).map((item) => <li key={item.id} className="ev-box ev-actions">
+    <CollectionView items={[...items].sort((a,b)=>a.date.localeCompare(b.date))} label="냉동실 목록" getText={item=>[item.name,item.quantity,item.date].join(" ")} empty="아직 보관 중인 재료가 없어요.">{pageItems=><ul className="ev-list">{pageItems.map((item) => <li key={item.id} className="ev-box ev-actions">
       <strong>{item.name}</strong><span className="ev-muted">{[item.quantity, item.date].filter(Boolean).join(" · ")}</span>
       <button type="button" className="tk-btn ghost" onClick={() => setItems((previous) => previous.filter((row) => row.id !== item.id))}>꺼냈어요</button>
-    </li>)}</ul>
+    </li>)}</ul>}</CollectionView>
   </div>;
 }
 
@@ -266,7 +267,7 @@ function Lunch() {
     <div className="ev-grid">{days.map((day, index) => <TextInput key={day} label={day} value={menus[index]} maxLength={120}
       onChange={(value) => setMenus((previous) => previous.map((item, itemIndex) => itemIndex === index ? value : item))} />)}</div>
     <TextArea label="공통으로 살 재료 (선택)" value={ingredients} onChange={setIngredients} placeholder="달걀 5개" />
-    {items.length > 0 && <ul className="ev-list">{items.map((item) => <li key={item}>{item}</li>)}</ul>}
+    {items.length > 0 && <ul className="ev-list tk-scroll-list" tabIndex={0} aria-label="도시락 장보기 재료">{items.map((item) => <li key={item}>{item}</li>)}</ul>}
     <div className="ev-actions"><CopyButton label="도시락표 복사" text={[...plan, ...(items.length ? ["", "장보기", ...items] : [])].join("\n")} /></div>
   </div>;
 }

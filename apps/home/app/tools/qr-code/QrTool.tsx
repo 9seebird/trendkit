@@ -1,5 +1,7 @@
 "use client";
 
+import { TextEditor } from "../_components/Workspace";
+
 import { useEffect, useMemo, useState } from "react";
 import { loadQrCode, makeQrCode, qrSvg } from "@/lib/qr-code";
 import { trackTool } from "@/lib/tool-activity";
@@ -65,8 +67,7 @@ export default function QrTool() {
         <div style={{ display: "grid", gap: 12, alignContent: "start" }}>
           {kind === "url" && <label className="tk-field"><span>링크 주소</span>
             <input className="tk-input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" inputMode="url" /></label>}
-          {kind === "text" && <label className="tk-field"><span>글 (연락처, 안내 문구 등)</span>
-            <textarea className="tk-textarea" style={{ minHeight: 120 }} value={text} onChange={(e) => setText(e.target.value)} /></label>}
+          {kind === "text" && <TextEditor label="글 (연락처, 안내 문구 등)" value={text} onChange={setText} />}
           {kind === "wifi" && <>
             <label className="tk-field"><span>와이파이 이름 (SSID)</span><input className="tk-input" value={ssid} onChange={(e) => setSsid(e.target.value)} /></label>
             <label className="tk-field"><span>비밀번호</span><input className="tk-input" value={pw} onChange={(e) => setPw(e.target.value)} disabled={sec === "nopass"} /></label>
