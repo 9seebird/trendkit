@@ -59,3 +59,5 @@ git push origin main
 ```
 
 main push 시 연결된 Vercel trendkit-home이 배포된다. 성공 상태와 실제 trendkit.app의 새 경로/광고 슬롯/API를 확인한 뒤에만 완료로 보고한다. 별도 Ubuntu 서비스 배포는 필요 없다. 롤백은 해당 기능 커밋을 `git revert <commit>` 후 push하거나 Vercel 이전 정상 배포를 복원한다. 통계 테이블은 비어 있거나 남아 있어도 이전 코드 실행을 방해하지 않는다.
+
+운영 검증: home과 excel-merger의 Vercel 배포가 성공했으며 새 7개 경로는 HTTP 200·공통 광고·사이트맵을 확인했다. 운영 브라우저에서 안내문 저장 후 DB에 view/complete/download가 각 1건 기록됐다. PC 광고는 카카오 safeframe을 반환했다. 모바일 광고는 360px 화면에서 여백·스크롤바로 폭이 부족한 기존 문제를 보정했으며, 로컬 홈·목록·상세의 배너 단위가 320×100으로 선택됨을 확인했다.

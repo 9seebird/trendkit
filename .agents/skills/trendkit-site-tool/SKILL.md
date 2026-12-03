@@ -96,3 +96,5 @@ Follow the user's branch preference. If the user has asked to work directly on `
 - 통계 RPC는 UUID 중복을 한 번만 집계하고 세션당 90건/분으로 제한한다. 관리자 조회 기간은 7/14/30일, 최근 원본 조회는 100건이다. raw/session 31일, 집계 365일 이후 수신 시 테이블당 최대 100건씩 정리한다. 대량 로그 조회·삭제로 변경하지 않는다. 배포 전 데이터가 소급 집계된다고 설명하지 않는다.
 - 관리자 비밀번호는 기존 환경변수를 유지하며 없거나 [SENSITIVE] 대체값이면 인증을 차단한다. 기본 비밀번호/고정 서명 비밀로 운영을 열지 않는다. 쿠키 30분·HttpOnly·SameSite=Lax·운영 Secure를 유지한다.
 - 검증: `node --experimental-strip-types --test apps/home/tests/quick-tools.mjs`, home production build, 격리 Postgres/PostgREST 권한·중복·API 검증, 브라우저 모바일/도구 전달/실제 PNG 크기/관리자 표시를 확인한다. 실제 광고 소재와 통계 수집 성공은 운영에서 확인한다. 기존 승인 단위를 바꾸거나 테스트 광고를 클릭하지 않는다.
+
+- 모바일 배너: 360px 데스크톱 브라우저의 스크롤바까지 고려해 400px 이하에서는 상세/목록 광고 wrapper의 좌우 16px 여백을 풀고 홈 광고 컨테이너 padding을 제거한다. AdFitAd는 ResizeObserver 측정이 끝난 뒤 맞는 단위를 호출하며, 단위가 바뀌면 ins를 새로 만들어 중복 iframe을 남기지 않는다. 360px에서 실제 가용 폭 345px·배너 높이 100px을 확인했다. 좁아서 320px도 확보할 수 없으면 호출하지 않는다.

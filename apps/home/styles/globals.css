@@ -538,6 +538,7 @@ body > footer { margin-top: auto; }
 
 /* Shared discovery controls: home, catalog and related tools. */
 .tk-card-shell { position: relative; min-width: 0; margin: 0; }
+@media (max-width: 400px) { .home-footer-ad { padding-inline: 0; } }
 .tk-card-shell > .tk-card { height: 100%; padding-right: 47px; box-sizing: border-box; }
 .tk-favorite { position: absolute; top: 10px; right: 9px; width: 34px; height: 34px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #64748b; cursor: pointer; font-size: 23px; line-height: 1; }
 .tk-favorite:hover, .tk-favorite:focus-visible { background: #eff6ff; border-color: #bfdbfe; outline: 2px solid transparent; }

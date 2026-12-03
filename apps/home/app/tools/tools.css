@@ -51,7 +51,7 @@
 
 /* 도구 결과 아래 배너가 320px 화면에서도 배너 폭을 확보하도록 본문 여백을 뺀다. */
 .tk-tool-ad { margin: 24px 0; }
-@media (max-width: 351px) { .tk-tool-ad { margin-inline: -16px; } }
+@media (max-width: 400px) { .tk-tool-ad { margin-inline: -16px; } }
 
 /* 설명 글 (검색·광고 품질용 본문) */
 .tk-article { margin-top: 36px; line-height: 1.8; font-size: 15px; color: var(--text-primary); word-break: keep-all; }
