@@ -17,4 +17,5 @@ export const URLS = {
   pdf:       process.env.NEXT_PUBLIC_URL_PDF ?? "https://pdf.trendkit.app",
   trip:      process.env.NEXT_PUBLIC_URL_TRIP      ?? "https://trip.trendkit.app",
   keys:      process.env.NEXT_PUBLIC_URL_KEYS      ?? "https://keys.trendkit.app/",
+  placeCompare: process.env.NEXT_PUBLIC_URL_PLACE_COMPARE ?? "https://place-compare-lab.vercel.app/",
 } as const;
