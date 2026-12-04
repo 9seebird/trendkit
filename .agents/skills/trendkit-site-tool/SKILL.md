@@ -146,3 +146,9 @@ Follow the user's branch preference. If the user has asked to work directly on `
 - 프로젝트 `docs/trendkit-scroll-navigation.md`를 읽는다. `apps/home/app/tools/layout.tsx`의 `ToolsScrollTop`이 모든 내부 도구·목록에 공통 적용된다. 문서가 화면보다 600px 이상 길고 사용자가 300px 또는 화면 높이 절반 이상 내려갔을 때만 하단 버튼을 보인다. `ResizeObserver`로 결과가 늘어난 뒤의 길이를 반영한다.
 - 같은 저장소의 별도 화면인 Excel Merger, Wordcloud, TrendKeyword에도 각각 같은 조건을 적용한다. API 키 점검과 여행 서비스는 각자의 `gemini-key-checker`·`trendkit-trip` 프로젝트 스킬을 따른다. PDF 편집기는 별도 `PDF-editor` 저장소의 `#cs` 문서 스크롤 전용 버튼을 쓴다. 페이지 메뉴의 ‘맨 위로 이동’은 페이지 순서 변경, 모바일 막대의 ‘맨 위’는 썸네일 목록 이동이다. 엑셀 광고 SDK는 운영 호스트 `excel.trendkit.app`에서만 호출한다.
 - 360px, 긴 입력·결과, 맨 위 이동, 키보드, 모션 줄이기, 대화상자·인쇄 숨김을 확인한다. 광고를 클릭하거나 로컬에서 광고 SDK를 반복 호출하지 않는다.
+
+## 업체 정보 자동 비교 가능성 실험 (2026-12-03)
+
+- 프로젝트 `experiments/business-audit-feasibility/README.md`를 읽는다. 운영 `/tools/business-info-audit`와 분리한 두 사례 전용 로컬 실험이며 이번 작업에서는 Git 푸시·배포하지 않았다. `run.mjs`는 기존 Trip의 카카오 후보 API를 일시적으로 쓰고 공식 롯데호텔 페이지는 브라우저 렌더링, VISITKOREA는 HTML의 명시 항목을 판독한다. 후보 URL은 사례별 고정값이고 범용 URL 검색은 미구현이다.
+- 롯데호텔 서울은 공식/관광공사의 주소·전화·체크인 일치, 체크아웃 11:00/12:00 차이를 확인했다. 온더록스는 카카오 동명 후보가 관악구의 서로 다른 두 주소로 나와 자동 병합하지 않는다. Booking.com 202, 여기어때·다이닝코드 403, 다른 소개 페이지 503, Linktree 200이나 비교 필드 없음으로 기록했다. HTTP 차단을 우회하지 않는다.
+- `node --test experiments/business-audit-feasibility/test.mjs`와 실제 두 사례 실행, 출력 HTML 모바일 화면을 확인한다. 추출값과 HTTP 상태만 저장하고 페이지 원문·키를 저장하지 않는다. 실험 성공을 네이버·NOL·여기어때·Booking.com 범용 자동 비교 성공 또는 운영 수집 허가로 설명하지 않는다.
